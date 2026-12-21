@@ -7,6 +7,9 @@ Notchpulse was written in an environment without a Mac. Every commit compiles an
 - [ ] On an external display or a Mac without a notch, a small pill appears at the top center.
 - [ ] Hover opens the panel smoothly; moving the pointer away collapses it after about 0.3 s. Switch Settings > General to Click and confirm a click opens it.
 - [ ] Two-finger horizontal swipe on the open panel switches tabs.
+- [ ] ⌃⌥N opens the panel from any app with keyboard focus; 1–5 and ← → switch features; Esc closes it and typing goes back to the app you were in. A click outside also closes it.
+- [ ] ⌃⌥1 to ⌃⌥5 open straight to that feature; pressing the same one again closes the panel. Settings > Shortcuts can record a new shortcut, turn it off with Delete and reset it.
+- [ ] Settings > Notch: pin Temperature to one side and Battery to the other; both show while collapsed and the temperature updates within 30 s. Automatic still shows a timer or music.
 - [ ] The panel shows on every Space. With "Hide in full-screen apps" on, it disappears over a full-screen app and comes back when you leave.
 - [ ] Clicking the reminder field lets you type without Notchpulse taking focus from your current app.
 - [ ] Settings > General > Show on: try each option with an external display connected and disconnected.
@@ -26,7 +29,7 @@ Notchpulse was written in an environment without a Mac. Every commit compiles an
 - [ ] After allowing: title, artist, artwork, progress, seek, volume, play/pause, next and previous work.
 - [ ] Same for Spotify (no artwork by design).
 - [ ] With only a browser video playing: the Media card asks for Accessibility first, then play/pause, next and previous work.
-- [ ] The equalizer beside the notch animates while music plays and stops when paused.
+- [ ] The equalizer beside the notch animates while music plays and stops when paused. Pause and play again without touching the notch: the bars come back and move.
 - [ ] Notchpulse never launches Music or Spotify by itself.
 - [ ] Settings > Music > MediaRemote: turning it on either shows other apps' Now Playing info or quietly does nothing.
 
@@ -36,7 +39,7 @@ Notchpulse was written in an environment without a Mac. Every commit compiles an
 - [ ] Alarm while a full-screen app is in front: the notch still appears.
 - [ ] Repeating weekday alarm reschedules to the next weekday after firing.
 - [ ] Put the Mac to sleep past an alarm time, then wake it: the alarm goes off right after wake.
-- [ ] Timer and Pomodoro countdowns show beside the notch and in the panel; Pomodoro moves through focus and breaks.
+- [ ] Timer and Pomodoro countdowns show beside the notch with a ring that drains smoothly and pulses in the last 10 s; in the panel each timer has its own ring and Pomodoro has a large ring. Pomodoro moves through focus and breaks.
 - [ ] Quit and relaunch: reminders, alarms and timers are restored from `~/Library/Application Support/Notchpulse/`.
 - [ ] Optional: turn on Apple Reminders sync; a "Notchpulse" list appears in Reminders and edits sync both ways.
 
@@ -44,7 +47,7 @@ Notchpulse was written in an environment without a Mac. Every commit compiles an
 - [ ] Calendar tab explains, then asks for calendar access. The next event shows with a countdown; Join opens Zoom/Meet/Teams links.
 - [ ] Adding an event in Calendar updates the tab without reopening it.
 - [ ] Clipboard history (turn on in Settings > Modules): copies appear, password-manager copies are skipped, history clears on quit.
-- [ ] Dragging a file onto the collapsed notch opens the shelf; dropping holds it; dragging it out to Finder or Mail works.
+- [ ] Dragging a file onto the collapsed notch opens the shelf; dropping holds it. Dragging it out into WhatsApp, Mail, Messages and Finder attaches or copies it (the original stays). The panel stays open during the drag. "Drag all" drags every file at once. Right-click: Open, Share, Copy (then ⌘V in a chat), Show in Finder, Remove.
 - [ ] Quick notes persist across relaunch. System view shows CPU, memory, disk and network.
 
 ## 6. Battery
