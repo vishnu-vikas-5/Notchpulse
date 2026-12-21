@@ -87,10 +87,23 @@ struct ModulesSettingsView: View {
     }
 }
 
-/// Settings sections contributed by each module (filled in as modules are added).
+/// Per-extra switches (each extra is optional).
 struct ModuleSpecificSettings: View {
+    @EnvironmentObject private var settings: AppSettings
+
     var body: some View {
-        EmptyView()
+        Section("Extras") {
+            Toggle("Clipboard history (last 20 items)", isOn: $settings.clipboardEnabled)
+            Toggle("Ignore copies from password managers", isOn: $settings.clipboardIgnorePasswordManagers)
+                .disabled(!settings.clipboardEnabled)
+            Toggle("Keep text history after quitting", isOn: $settings.clipboardKeepOnQuit)
+                .disabled(!settings.clipboardEnabled)
+            Text("Clipboard history is kept in memory and cleared when you quit, unless you choose to keep it. macOS has no clipboard-change notification, so while it's on, Notchpulse checks the clipboard's change counter every 1.5 s (paused when the display is off).")
+                .font(.caption).foregroundStyle(.secondary)
+            Toggle("File shelf", isOn: $settings.shelfEnabled)
+            Toggle("Quick notes", isOn: $settings.notesEnabled)
+            Toggle("System mini-view (CPU, memory, disk, network)", isOn: $settings.systemViewEnabled)
+        }
     }
 }
 

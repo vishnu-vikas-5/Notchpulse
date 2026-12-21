@@ -8,5 +8,7 @@ enum ModuleCatalog {
         registry.register(.thermal) { ThermalModule() }
         registry.register(.media) { MediaModule() }
         registry.register(.reminders) { RemindersModule() }
+        registry.register(.calendar) { CalendarModule() }
+        registry.register(.extras) { ExtrasModule() }
     }
 }
