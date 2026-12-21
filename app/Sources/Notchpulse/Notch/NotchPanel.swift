@@ -86,7 +86,7 @@ final class NotchHostingView<Content: View>: NSHostingView<Content> {
         if event.phase == .began { swipeAccumulator = 0 }
         swipeAccumulator += event.scrollingDeltaX
         if event.phase == .ended || event.phase == .cancelled {
-            if abs(swipeAccumulator) > 60 {
+            if abs(swipeAccumulator) > 40 {
                 onSwipe?(swipeAccumulator < 0 ? 1 : -1)
             }
             swipeAccumulator = 0

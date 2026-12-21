@@ -1,3 +1,4 @@
+import AppKit
 import SwiftUI
 import NotchpulseCore
 
@@ -30,7 +31,7 @@ struct NotchRootView: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .animation(.spring(response: 0.36, dampingFraction: 0.84), value: model.isExpanded)
-        .animation(.easeInOut(duration: 0.2), value: model.showsWings)
+        .animation(.spring(response: 0.38, dampingFraction: 0.8), value: model.showsWings)
         .preferredColorScheme(.dark)
     }
 }
@@ -40,16 +41,15 @@ struct NotchRootView: View {
 struct CollapsedNotchView: View {
     @ObservedObject var model: NotchViewModel
     @EnvironmentObject private var indicators: IndicatorCenter
-    @EnvironmentObject private var settings: AppSettings
 
     var body: some View {
         HStack(spacing: 0) {
             if model.showsWings {
-                slot(indicators.active.first).frame(width: NotchLayout.indicatorWidth)
+                slot(indicators.left, alignment: .center).frame(width: NotchLayout.indicatorWidth)
             }
             Color.clear.frame(width: model.layout.notchSize.width)
             if model.showsWings {
-                slot(indicators.active.dropFirst().first).frame(width: NotchLayout.indicatorWidth)
+                slot(indicators.right, alignment: .center).frame(width: NotchLayout.indicatorWidth)
             }
         }
         .contentShape(Rectangle())
@@ -57,13 +57,19 @@ struct CollapsedNotchView: View {
     }
 
     @ViewBuilder
-    private func slot(_ indicator: CollapsedIndicator?) -> some View {
-        if let indicator {
-            IndicatorView(indicator: indicator)
-                .padding(.top, model.layout.hasNotch ? 0 : 2)
-        } else {
-            Color.clear
+    private func slot(_ indicator: CollapsedIndicator?, alignment: Alignment) -> some View {
+        ZStack {
+            if let indicator {
+                IndicatorView(indicator: indicator)
+                    .id(indicator.kind)
+                    .transition(.asymmetric(
+                        insertion: .scale(scale: 0.5).combined(with: .opacity),
+                        removal: .scale(scale: 0.8).combined(with: .opacity)))
+            }
         }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: alignment)
+        .padding(.top, model.layout.hasNotch ? 0 : 2)
+        .animation(.spring(response: 0.4, dampingFraction: 0.75), value: indicator?.kind)
     }
 }
 
@@ -74,21 +80,50 @@ struct IndicatorView: View {
 
     var body: some View {
         switch indicator {
-        case .temperature(let status):
+        case .thermalDot(let status):
             Circle()
                 .fill(status.color)
-                .frame(width: 8, height: 8)
+                .frame(width: 7, height: 7)
+                .shadow(color: status.color.opacity(0.7), radius: 3)
                 .help("Mac is \(status.label.lowercased())")
-        case .equalizer:
-            EqualizerView(isAnimating: settings.equalizerEnabled && power.allowsDecorativeAnimation)
-                .frame(width: 16, height: 11)
-        case .countdown(let end, let tint):
-            CountdownText(end: end)
-                .font(.system(size: 10, weight: .semibold, design: .rounded).monospacedDigit())
-                .foregroundStyle(tint)
+        case .temperature(let celsius, let status):
+            Text(degrees(celsius))
+                .font(.system(size: 11, weight: .semibold, design: .rounded).monospacedDigit())
+                .foregroundStyle(status >= .hot ? status.color : RingGauge.color(forCelsius: celsius))
                 .lineLimit(1)
-                .minimumScaleFactor(0.6)
+                .minimumScaleFactor(0.7)
+                .help("Mac is \(status.label.lowercased())")
+        case .battery(let percent, let charging):
+            HStack(spacing: 1) {
+                if charging {
+                    Image(systemName: "bolt.fill").font(.system(size: 7, weight: .bold))
+                }
+                Text("\(percent)%")
+                    .font(.system(size: 10, weight: .semibold, design: .rounded).monospacedDigit())
+            }
+            .foregroundStyle(charging ? Color.green : (percent <= 20 ? Color.red : Color.white))
+            .lineLimit(1)
+            .minimumScaleFactor(0.7)
+        case .equalizer(let playing):
+            EqualizerView(isAnimating: playing && settings.equalizerEnabled && power.allowsDecorativeAnimation)
+                .frame(width: 16, height: 11)
+        case .countdown(let end, let total, let tint):
+            HStack(spacing: 4) {
+                CountdownRing(state: .running(end: end, total: total), color: NSColor(tint), lineWidth: 2)
+                    .frame(width: 11, height: 11)
+                CountdownText(end: end)
+                    .font(.system(size: 10, weight: .semibold, design: .rounded).monospacedDigit())
+                    .foregroundStyle(.white)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.6)
+            }
+            .fixedSize(horizontal: false, vertical: true)
         }
+    }
+
+    private func degrees(_ celsius: Double) -> String {
+        let value = settings.temperatureUnit == .celsius ? celsius : celsius * 9 / 5 + 32
+        return "\(Int(value.rounded()))°"
     }
 }
 
@@ -141,6 +176,17 @@ struct ExpandedNotchView: View {
         .foregroundStyle(.white)
     }
 
+    @EnvironmentObject private var settings: AppSettings
+
+    /// "Music (⌃⌥2)" style tooltip so the shortcut is discoverable.
+    private func tabHelp(_ id: ModuleID) -> String {
+        guard settings.featureShortcutsEnabled, let index = registry.running.firstIndex(of: id), index < 9 else {
+            return id.title
+        }
+        let base = settings.openShortcut ?? .defaultOpen
+        return "\(id.title) (\(base.modifierSymbols)\(index + 1))"
+    }
+
     private var header: some View {
         HStack(spacing: 0) {
             // Left of the notch: module tabs.
@@ -169,7 +215,7 @@ struct ExpandedNotchView: View {
                         .contentShape(Capsule())
                     }
                     .buttonStyle(.plain)
-                    .help(id.title)
+                    .help(tabHelp(id))
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)

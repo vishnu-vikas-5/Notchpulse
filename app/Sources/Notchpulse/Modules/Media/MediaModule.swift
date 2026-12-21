@@ -83,7 +83,7 @@ final class MediaModule: NotchModule, ObservableObject {
         refreshToken = nil
         nowPlaying = nil
         artwork = nil
-        IndicatorCenter.shared.set(nil, from: id)
+        IndicatorCenter.shared.setMusic(hasTrack: false, playing: false)
     }
 
     func makeView() -> AnyView { AnyView(MediaView(module: self)) }
@@ -153,7 +153,7 @@ final class MediaModule: NotchModule, ObservableObject {
             artworkKey = nil
             artwork = nil
         }
-        IndicatorCenter.shared.set(np?.isPlaying == true ? .equalizer : nil, from: id)
+        IndicatorCenter.shared.setMusic(hasTrack: np != nil, playing: np?.isPlaying == true)
         if visible { loadArtworkIfNeeded() }
     }
 

@@ -1,6 +1,7 @@
 import AppKit
 import Combine
 import UserNotifications
+import NotchpulseCore
 
 @main
 @MainActor
@@ -43,11 +44,21 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
             }
             .store(in: &cancellables)
 
-        Publishers.Merge3(env.settings.$indicatorTemperature.map { _ in () },
-                          env.settings.$indicatorMusic.map { _ in () },
-                          env.settings.$indicatorCountdown.map { _ in () })
-            .dropFirst(3)
-            .sink { DispatchQueue.main.async { IndicatorCenter.shared.refresh() } }
+        // Any change to what shows beside the notch: recompute after the value is stored.
+        let s = env.settings
+        Publishers.MergeMany([
+            s.$indicatorTemperature.map { _ in () }.eraseToAnyPublisher(),
+            s.$indicatorMusic.map { _ in () }.eraseToAnyPublisher(),
+            s.$indicatorCountdown.map { _ in () }.eraseToAnyPublisher(),
+            s.$showIndicators.map { _ in () }.eraseToAnyPublisher(),
+            s.$leftSlot.map { _ in () }.eraseToAnyPublisher(),
+            s.$rightSlot.map { _ in () }.eraseToAnyPublisher(),
+        ])
+        .sink { DispatchQueue.main.async { IndicatorCenter.shared.refresh() } }
+        .store(in: &cancellables)
+
+        Publishers.CombineLatest(s.$openShortcut, s.$featureShortcutsEnabled)
+            .sink { [weak self] _, _ in DispatchQueue.main.async { self?.registerHotKeys() } }
             .store(in: &cancellables)
 
         env.settings.$showMenuBarIcon
@@ -56,7 +67,23 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
     }
 
     func applicationWillTerminate(_ notification: Notification) {
+        HotKeyCenter.shared.unregisterAll()
         env.registry.stopAll()
+    }
+
+    /// Global shortcuts: one to open or close the notch, and the same modifiers
+    /// plus 1-5 to open a feature directly.
+    private func registerHotKeys() {
+        let hotKeys = HotKeyCenter.shared
+        hotKeys.unregisterAll()
+        guard let open = env.settings.openShortcut else { return }
+        hotKeys.register(open, id: 1) { [weak self] in self?.notch?.toggleFromKeyboard() }
+        guard env.settings.featureShortcutsEnabled else { return }
+        for n in 1...5 {
+            let shortcut = open.with(keyCode: KeyShortcut.digitKeyCodes[n - 1])
+            guard shortcut != open else { continue }
+            hotKeys.register(shortcut, id: UInt32(10 + n)) { [weak self] in self?.notch?.openFeature(number: n) }
+        }
     }
 
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {

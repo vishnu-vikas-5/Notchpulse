@@ -15,7 +15,7 @@ final class SettingsWindowController: NSObject, NSWindowDelegate {
         window = NSWindow(contentViewController: hosting)
         window.title = "Notchpulse Settings"
         window.styleMask = [.titled, .closable, .miniaturizable]
-        window.setContentSize(NSSize(width: 620, height: 520))
+        window.setContentSize(NSSize(width: 700, height: 540))
         window.isReleasedWhenClosed = false
         super.init()
         window.delegate = self

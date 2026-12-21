@@ -21,7 +21,12 @@ final class NotchController {
     private var workspaceObservers: [NSObjectProtocol] = []
     private var collapseToken: Scheduler.Token?
     private var shrinkToken: Scheduler.Token?
+    private var wingsToken: Scheduler.Token?
     private var lastSelected: ModuleID?
+    /// The panel was opened with the keyboard shortcut (so it stays open until
+    /// Esc, the shortcut again, or a click elsewhere, rather than following the mouse).
+    private var openedByKeyboard = false
+    private var keyMonitor: Any?
     var openSettings: () -> Void = {}
 
     init(env: AppEnvironment) {
@@ -44,8 +49,25 @@ final class NotchController {
             DispatchQueue.main.async { self?.updateFullScreenVisibility() }
         }.store(in: &cancellables)
 
-        Publishers.CombineLatest(env.indicators.$active, env.settings.$showIndicators)
-            .sink { [weak self] active, show in self?.updateWings(show && !active.isEmpty) }
+        Publishers.CombineLatest(env.indicators.$left, env.indicators.$right)
+            .sink { [weak self] l, r in self?.updateWings(l != nil || r != nil) }
+            .store(in: &cancellables)
+
+        ShelfDragState.shared.onEnded = { [weak self] in self?.dragOutEnded() }
+
+        // Keys only reach this monitor while a notch panel is the key window,
+        // i.e. after it was opened with the shortcut. It costs nothing otherwise.
+        keyMonitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { [weak self] event in
+            MainActor.assumeIsolated { () -> NSEvent? in
+                guard let self, self.handleKey(event) else { return event }
+                return nil
+            }
+        }
+        NotificationCenter.default.publisher(for: NSWindow.didResignKeyNotification)
+            .sink { [weak self] note in
+                guard let panel = note.object as? NotchPanel else { return }
+                DispatchQueue.main.async { self?.panelResignedKey(panel) }
+            }
             .store(in: &cancellables)
 
         env.alerts.$current
@@ -95,7 +117,7 @@ final class NotchController {
 
         for screen in targetScreens() {
             let model = NotchViewModel(layout: layout(for: screen))
-            model.showsWings = env.settings.showIndicators && !env.indicators.active.isEmpty
+            model.showsWings = env.indicators.hasAny
             model.selected = lastSelected ?? env.registry.running.first
             let frame = model.layout.collapsedFrame(showsIndicators: model.showsWings)
             let panel = NotchPanel(contentRect: frame)
@@ -142,7 +164,7 @@ final class NotchController {
             Scheduler.shared.cancel(collapseToken)
             collapseToken = nil
             if env.settings.trigger == .hover && !model.isExpanded { expand(screen: screen) }
-        } else if model.isExpanded && env.alerts.current == nil {
+        } else if model.isExpanded && env.alerts.current == nil && !ShelfDragState.shared.isDragging {
             Scheduler.shared.cancel(collapseToken)
             collapseToken = Scheduler.shared.once(at: Date().addingTimeInterval(0.3), tolerance: 0.05) { [weak self] in
                 self?.collapse(screen: screen)
@@ -150,9 +172,10 @@ final class NotchController {
         }
     }
 
-    func expand(screen: CGDirectDisplayID) {
+    func expand(screen: CGDirectDisplayID, fromKeyboard: Bool = false) {
         guard let i = index(of: screen) else { return }
         let entry = entries[i]
+        if fromKeyboard { openedByKeyboard = true }
         // Only one panel open at a time.
         for other in entries where other.screenNumber != screen && other.model.isExpanded {
             collapse(screen: other.screenNumber)
@@ -167,6 +190,8 @@ final class NotchController {
         entry.panel.setFrame(entry.model.layout.expandedFrame, display: true)
         entry.model.isExpanded = true
         if env.alerts.current == nil { env.registry.setVisible(entry.model.selected) }
+        // Take keyboard focus only when asked by keyboard; a hover must never steal typing.
+        if fromKeyboard { entry.panel.makeKey() }
     }
 
     func collapse(screen: CGDirectDisplayID) {
@@ -175,9 +200,14 @@ final class NotchController {
         guard entry.model.isExpanded, env.alerts.current == nil else { return }
         lastSelected = entry.model.selected
         entry.model.isExpanded = false
+        openedByKeyboard = false
         env.registry.setVisible(nil)
         entry.panel.makeFirstResponder(nil)
-        if entry.panel.isKeyWindow { entry.panel.resignKey() }
+        if entry.panel.isKeyWindow {
+            // Hand the keyboard back to the app the user was in.
+            entry.panel.orderOut(nil)
+            entry.panel.orderFrontRegardless()
+        }
         // Shrink the window once the collapse animation has finished.
         Scheduler.shared.cancel(shrinkToken)
         shrinkToken = Scheduler.shared.once(at: Date().addingTimeInterval(0.4), tolerance: 0.05) { [weak self] in
@@ -188,11 +218,100 @@ final class NotchController {
     }
 
     /// Opens the panel on the screen under the mouse (from the menu bar item).
-    func expandOnActiveScreen() {
+    func expandOnActiveScreen(fromKeyboard: Bool = false) {
+        if let target = activeEntry() { expand(screen: target.screenNumber, fromKeyboard: fromKeyboard) }
+    }
+
+    private func activeEntry() -> Entry? {
         let mouse = NSEvent.mouseLocation
         let screen = NSScreen.screens.first { $0.frame.contains(mouse) }?.displayID
-        let target = entries.first { $0.screenNumber == screen } ?? entries.first
-        if let target { expand(screen: target.screenNumber) }
+        return entries.first { $0.screenNumber == screen && !$0.hiddenForFullScreen }
+            ?? entries.first { !$0.hiddenForFullScreen }
+    }
+
+    // MARK: - Keyboard
+
+    /// The open shortcut: opens the panel with keyboard focus, or closes it.
+    func toggleFromKeyboard() {
+        guard env.alerts.current == nil else { return }
+        if let open = entries.first(where: { $0.model.isExpanded }) {
+            collapse(screen: open.screenNumber)
+        } else {
+            expandOnActiveScreen(fromKeyboard: true)
+        }
+    }
+
+    /// Open shortcut's modifiers + a number: jump straight to that feature
+    /// (pressing it again on the same feature closes the panel).
+    func openFeature(number: Int) {
+        guard env.alerts.current == nil else { return }
+        let running = env.registry.running
+        guard number >= 1, number <= running.count else { return }
+        let id = running[number - 1]
+        if let open = entries.first(where: { $0.model.isExpanded }) {
+            if open.model.selected == id {
+                collapse(screen: open.screenNumber)
+            } else {
+                select(id, screen: open.screenNumber)
+                if !open.panel.isKeyWindow { openedByKeyboard = true; open.panel.makeKey() }
+            }
+        } else if let target = activeEntry() {
+            if let i = index(of: target.screenNumber) { entries[i].model.selected = id }
+            lastSelected = id
+            expand(screen: target.screenNumber, fromKeyboard: true)
+        }
+    }
+
+    /// Keys inside an open panel: 1-9 or ⌘1-⌘9 pick a feature, ← → step through
+    /// them, Esc closes, ⌘, opens Settings. While typing in a field only ⌘ keys apply.
+    private func handleKey(_ event: NSEvent) -> Bool {
+        guard let panel = event.window as? NotchPanel,
+              let i = entries.firstIndex(where: { $0.panel === panel }),
+              entries[i].model.isExpanded, env.alerts.current == nil else { return false }
+        let screen = entries[i].screenNumber
+        let editing = panel.firstResponder is NSText
+        let mods = event.modifierFlags.intersection(.deviceIndependentFlagsMask)
+            .subtracting([.numericPad, .function, .capsLock])
+        let plain = mods.isEmpty && !editing
+        let command = mods == [.command]
+
+        switch event.keyCode {
+        case 53 where !editing:                      // Esc
+            collapse(screen: screen)
+            return true
+        case 123 where (plain || command) && !editing:   // ←
+            swipe(-1, screen: screen)
+            return true
+        case 124 where (plain || command) && !editing:   // →
+            swipe(1, screen: screen)
+            return true
+        case 43 where command:                        // ⌘,
+            openSettings()
+            return true
+        default:
+            if (plain || command), let n = KeyShortcut.digit(forKeyCode: event.keyCode) {
+                let running = env.registry.running
+                guard n <= running.count else { return true }
+                select(running[n - 1], screen: screen)
+                return true
+            }
+            return false
+        }
+    }
+
+    private func panelResignedKey(_ panel: NotchPanel) {
+        guard openedByKeyboard, let entry = entries.first(where: { $0.panel === panel }),
+              entry.model.isExpanded, !ShelfDragState.shared.isDragging,
+              !entry.panel.frame.contains(NSEvent.mouseLocation) else { return }
+        collapse(screen: entry.screenNumber)
+    }
+
+    /// A file dragged out of the shelf has been dropped (or cancelled).
+    private func dragOutEnded() {
+        for entry in entries where entry.model.isExpanded && !entry.panel.frame.contains(NSEvent.mouseLocation) {
+            if openedByKeyboard && entry.panel.isKeyWindow { continue }
+            collapse(screen: entry.screenNumber)
+        }
     }
 
     private func swipe(_ direction: Int, screen: CGDirectDisplayID) {
@@ -219,10 +338,25 @@ final class NotchController {
     }
 
     private func updateWings(_ show: Bool) {
-        for entry in entries {
-            entry.model.showsWings = show
-            if !entry.model.isExpanded {
-                entry.panel.setFrame(entry.model.layout.collapsedFrame(showsIndicators: show), display: true)
+        Scheduler.shared.cancel(wingsToken)
+        wingsToken = nil
+        for entry in entries where entry.model.showsWings != show {
+            if show {
+                // Make room first, then let the shape grow into it.
+                if !entry.model.isExpanded {
+                    entry.panel.setFrame(entry.model.layout.collapsedFrame(showsIndicators: true), display: true)
+                }
+                entry.model.showsWings = true
+            } else {
+                entry.model.showsWings = false
+            }
+        }
+        guard !show else { return }
+        // Shrink the window once the wings have animated away.
+        wingsToken = Scheduler.shared.once(at: Date().addingTimeInterval(0.45), tolerance: 0.05) { [weak self] in
+            guard let self else { return }
+            for entry in self.entries where !entry.model.isExpanded && !entry.model.showsWings {
+                entry.panel.setFrame(entry.model.layout.collapsedFrame(showsIndicators: false), display: true)
             }
         }
     }

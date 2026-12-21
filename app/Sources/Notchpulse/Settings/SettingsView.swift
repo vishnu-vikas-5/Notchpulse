@@ -1,10 +1,16 @@
+import AppKit
 import SwiftUI
+import NotchpulseCore
 
 struct SettingsView: View {
     var body: some View {
         TabView {
             GeneralSettingsView()
                 .tabItem { Label("General", systemImage: "gearshape") }
+            NotchSettingsView()
+                .tabItem { Label("Notch", systemImage: "rectangle.topthird.inset.filled") }
+            ShortcutsSettingsView()
+                .tabItem { Label("Shortcuts", systemImage: "command") }
             ModulesSettingsView()
                 .tabItem { Label("Modules", systemImage: "square.grid.2x2") }
             HealthSettingsView()
@@ -16,7 +22,7 @@ struct SettingsView: View {
             BatteryImpactView()
                 .tabItem { Label("Battery impact", systemImage: "leaf") }
         }
-        .frame(width: 620, height: 520)
+        .frame(width: 700, height: 540)
     }
 }
 
@@ -45,15 +51,6 @@ struct GeneralSettingsView: View {
                     .font(.caption).foregroundStyle(.secondary)
                 Toggle("Show menu bar icon", isOn: $settings.showMenuBarIcon)
                 Toggle("Play sounds", isOn: $settings.soundsEnabled)
-            }
-            Section("Beside the notch") {
-                Toggle("Show live indicators", isOn: $settings.showIndicators)
-                Toggle("Temperature dot (when warm or hotter)", isOn: $settings.indicatorTemperature)
-                    .disabled(!settings.showIndicators)
-                Toggle("Music equalizer", isOn: $settings.indicatorMusic)
-                    .disabled(!settings.showIndicators)
-                Toggle("Timer countdown", isOn: $settings.indicatorCountdown)
-                    .disabled(!settings.showIndicators)
             }
             Section("Privacy") {
                 Text("Notchpulse has no accounts, no analytics and makes no network connections. Everything stays on this Mac.")
@@ -143,5 +140,146 @@ struct BatteryImpactView: View {
             }
         }
         .formStyle(.grouped)
+    }
+}
+
+// MARK: - Notch
+
+struct NotchSettingsView: View {
+    @EnvironmentObject private var settings: AppSettings
+
+    var body: some View {
+        Form {
+            Section {
+                Toggle("Show live indicators beside the notch", isOn: $settings.showIndicators)
+                Picker("Left of the notch", selection: $settings.leftSlot) {
+                    ForEach(NotchSlotContent.allCases) { Text($0.label).tag($0) }
+                }
+                .disabled(!settings.showIndicators)
+                Picker("Right of the notch", selection: $settings.rightSlot) {
+                    ForEach(NotchSlotContent.allCases) { Text($0.label).tag($0) }
+                }
+                .disabled(!settings.showIndicators)
+            } footer: {
+                Text("Temperature shows the CPU temperature, updated every 30 seconds (it needs the Health module). Battery updates when macOS reports a change. Music shows resting bars while paused. Timer shows the soonest timer, Pomodoro or snooze with a ring that drains as it runs.")
+                    .font(.caption).foregroundStyle(.secondary)
+            }
+            Section("Automatic slots show") {
+                Toggle("Temperature when the Mac is warm or hotter", isOn: $settings.indicatorTemperature)
+                Toggle("Music equalizer while playing", isOn: $settings.indicatorMusic)
+                Toggle("Timer countdown", isOn: $settings.indicatorCountdown)
+            }
+            .disabled(!settings.showIndicators)
+        }
+        .formStyle(.grouped)
+    }
+}
+
+// MARK: - Shortcuts
+
+struct ShortcutsSettingsView: View {
+    @EnvironmentObject private var settings: AppSettings
+    @EnvironmentObject private var registry: ModuleRegistry
+
+    var body: some View {
+        let base = settings.openShortcut ?? .defaultOpen
+        Form {
+            Section {
+                LabeledContent("Open or close the notch") {
+                    ShortcutRecorder(shortcut: $settings.openShortcut)
+                }
+                Toggle("Jump straight to a feature with \(base.modifierSymbols)1 to \(base.modifierSymbols)\(max(1, registry.running.count))",
+                       isOn: $settings.featureShortcutsEnabled)
+                if settings.featureShortcutsEnabled {
+                    ForEach(Array(registry.running.enumerated()), id: \.element) { index, id in
+                        LabeledContent {
+                            Text(base.with(keyCode: KeyShortcut.digitKeyCodes[index]).displayString)
+                                .font(.system(.body, design: .rounded).monospacedDigit())
+                                .foregroundStyle(.secondary)
+                        } label: {
+                            Label(id.title, systemImage: id.symbolName)
+                        }
+                    }
+                }
+            } header: {
+                Text("Anywhere on your Mac")
+            } footer: {
+                Text("These work in any app and need no extra permission. If another app already uses a shortcut, macOS keeps it for that app; pick a different one here.")
+                    .font(.caption).foregroundStyle(.secondary)
+            }
+            Section("Inside the open notch") {
+                LabeledContent("Switch feature", value: "1–\(max(1, registry.running.count)) or ⌘1–⌘\(max(1, registry.running.count))")
+                LabeledContent("Previous or next feature", value: "← →  or swipe with two fingers")
+                LabeledContent("Close", value: "Esc")
+                LabeledContent("Settings", value: "⌘,")
+            }
+        }
+        .formStyle(.grouped)
+    }
+}
+
+/// Click, then press the new shortcut. Esc cancels, Delete turns the shortcut off.
+struct ShortcutRecorder: View {
+    @Binding var shortcut: KeyShortcut?
+    @State private var recording = false
+    @State private var monitor: Any?
+    @State private var hint: String?
+
+    var body: some View {
+        HStack(spacing: 6) {
+            Button {
+                recording ? stop() : start()
+            } label: {
+                Text(recording ? "Press a shortcut…" : (shortcut?.displayString ?? "Off"))
+                    .font(.system(.body, design: .rounded))
+                    .frame(minWidth: 110)
+            }
+            .buttonStyle(.bordered)
+            .tint(recording ? .accentColor : nil)
+            if shortcut != .defaultOpen && !recording {
+                Button("Reset") { shortcut = .defaultOpen }.buttonStyle(.link)
+            }
+            if let hint { Text(hint).font(.caption).foregroundStyle(.secondary) }
+        }
+        .onDisappear { stop() }
+    }
+
+    private func start() {
+        recording = true
+        hint = "Esc cancels, ⌫ turns it off"
+        monitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { event in
+            MainActor.assumeIsolated {
+                handle(event)
+            }
+            return nil
+        }
+    }
+
+    private func handle(_ event: NSEvent) {
+        let flags = event.modifierFlags.intersection(.deviceIndependentFlagsMask)
+        if event.keyCode == 53 { stop(); return }                         // Esc
+        if event.keyCode == 51 && flags.subtracting([.function, .capsLock]).isEmpty {   // Delete
+            shortcut = nil
+            stop()
+            return
+        }
+        let candidate = KeyShortcut(keyCode: event.keyCode,
+                                    command: flags.contains(.command),
+                                    option: flags.contains(.option),
+                                    control: flags.contains(.control),
+                                    shift: flags.contains(.shift))
+        if candidate.isValid {
+            shortcut = candidate
+            stop()
+        } else {
+            hint = "Include ⌘, ⌥ or ⌃"
+        }
+    }
+
+    private func stop() {
+        recording = false
+        hint = nil
+        if let monitor { NSEvent.removeMonitor(monitor) }
+        monitor = nil
     }
 }

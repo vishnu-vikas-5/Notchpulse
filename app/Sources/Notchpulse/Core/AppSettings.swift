@@ -1,5 +1,6 @@
 import Foundation
 import Combine
+import NotchpulseCore
 
 enum ExpandTrigger: String, CaseIterable, Identifiable {
     case hover, click
@@ -56,6 +57,22 @@ final class AppSettings: ObservableObject {
     @Published var indicatorTemperature: Bool { didSet { d.set(indicatorTemperature, forKey: "indicatorTemperature") } }
     @Published var indicatorMusic: Bool { didSet { d.set(indicatorMusic, forKey: "indicatorMusic") } }
     @Published var indicatorCountdown: Bool { didSet { d.set(indicatorCountdown, forKey: "indicatorCountdown") } }
+    @Published var leftSlot: NotchSlotContent { didSet { d.set(leftSlot.rawValue, forKey: "leftSlot") } }
+    @Published var rightSlot: NotchSlotContent { didSet { d.set(rightSlot.rawValue, forKey: "rightSlot") } }
+
+    // MARK: Shortcuts
+    /// Global shortcut that opens and closes the panel. nil = off.
+    @Published var openShortcut: KeyShortcut? {
+        didSet {
+            if let openShortcut, let data = try? JSONEncoder().encode(openShortcut) {
+                d.set(data, forKey: "openShortcut")
+            } else {
+                d.set(Data(), forKey: "openShortcut")
+            }
+        }
+    }
+    /// The open shortcut's modifiers plus 1 to 5 jump straight to a feature.
+    @Published var featureShortcutsEnabled: Bool { didSet { d.set(featureShortcutsEnabled, forKey: "featureShortcutsEnabled") } }
 
     // MARK: Temperature and health
     @Published var temperatureUnit: TemperatureUnit { didSet { d.set(temperatureUnit.rawValue, forKey: "temperatureUnit") } }
@@ -116,6 +133,15 @@ final class AppSettings: ObservableObject {
         indicatorTemperature = (d.object(forKey: "indicatorTemperature") as? Bool) ?? true
         indicatorMusic = (d.object(forKey: "indicatorMusic") as? Bool) ?? true
         indicatorCountdown = (d.object(forKey: "indicatorCountdown") as? Bool) ?? true
+        leftSlot = NotchSlotContent(rawValue: d.string(forKey: "leftSlot") ?? "") ?? .automatic
+        rightSlot = NotchSlotContent(rawValue: d.string(forKey: "rightSlot") ?? "") ?? .automatic
+
+        if let data = d.data(forKey: "openShortcut") {
+            openShortcut = data.isEmpty ? nil : (try? JSONDecoder().decode(KeyShortcut.self, from: data)) ?? .defaultOpen
+        } else {
+            openShortcut = .defaultOpen
+        }
+        featureShortcutsEnabled = (d.object(forKey: "featureShortcutsEnabled") as? Bool) ?? true
 
         temperatureUnit = TemperatureUnit(rawValue: d.string(forKey: "temperatureUnit") ?? "")
             ?? (Locale.current.measurementSystem == .us ? .fahrenheit : .celsius)

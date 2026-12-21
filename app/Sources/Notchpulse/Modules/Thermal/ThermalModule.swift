@@ -63,6 +63,11 @@ final class ThermalModule: NotchModule, ObservableObject {
                 DispatchQueue.main.async { self?.scheduleBackgroundSampling() }
             }
             .store(in: &cancellables)
+        // A slot pinned to temperature needs a fresh reading while collapsed.
+        Publishers.CombineLatest3(settings.$leftSlot, settings.$rightSlot, settings.$showIndicators)
+            .dropFirst()
+            .sink { [weak self] _, _, _ in DispatchQueue.main.async { self?.scheduleBackgroundSampling() } }
+            .store(in: &cancellables)
         settings.$historyMinutes
             .sink { [weak self] _ in DispatchQueue.main.async { self?.trimHistory() } }
             .store(in: &cancellables)
@@ -81,7 +86,7 @@ final class ThermalModule: NotchModule, ObservableObject {
         topProcesses = []
         buffer.removeAll()
         history = []
-        IndicatorCenter.shared.set(nil, from: id)
+        IndicatorCenter.shared.clearHealth()
     }
 
     func makeView() -> AnyView { AnyView(ThermalView(module: self)) }
@@ -108,8 +113,11 @@ final class ThermalModule: NotchModule, ObservableObject {
     private func scheduleBackgroundSampling() {
         Scheduler.shared.cancel(backgroundToken)
         backgroundToken = nil
-        guard isRunning, settings.backgroundSampleSeconds > 0 else { return }
-        let seconds = power.samplingInterval(TimeInterval(min(max(settings.backgroundSampleSeconds, 30), 60)))
+        let pinned = IndicatorCenter.shared.wantsTemperature
+        guard isRunning, settings.backgroundSampleSeconds > 0 || pinned else { return }
+        // History alone: the user's 30-60 s. A temperature shown beside the notch: every 30 s.
+        let base = settings.backgroundSampleSeconds > 0 ? min(max(settings.backgroundSampleSeconds, 30), 60) : 30
+        let seconds = power.samplingInterval(TimeInterval(pinned ? min(base, 30) : base))
         backgroundToken = Scheduler.shared.every(seconds, tolerance: seconds * 0.3, fireNow: true) { [weak self] in
             guard let self, !self.visible else { return }   // the foreground job covers it while open
             self.sample(includeProcesses: false)
@@ -120,6 +128,7 @@ final class ThermalModule: NotchModule, ObservableObject {
         guard let provider else { return }
         let new = provider.readTemperatures()
         if new != readings { readings = new }
+        IndicatorCenter.shared.setTemperature(new.cpu ?? new.gpu)
         if visible {
             if settings.showFans {
                 let f = provider.readFans()
@@ -150,7 +159,7 @@ final class ThermalModule: NotchModule, ObservableObject {
     private func thermalStateChanged(_ state: ProcessInfo.ThermalState) {
         thermalState = state
         status = ThermalStatus(state)
-        IndicatorCenter.shared.set(status >= .warm ? .temperature(status: status) : nil, from: id)
+        IndicatorCenter.shared.setThermal(status)
 
         if status >= .hot, settings.heatAlertEnabled {
             if heatToken == nil {
@@ -177,6 +186,7 @@ final class ThermalModule: NotchModule, ObservableObject {
 
     private func batteryChanged(_ info: BatteryInfo) {
         battery = info
+        IndicatorCenter.shared.setBattery(percent: info.hasBattery ? info.percent : nil, charging: info.isCharging)
         guard info.hasBattery, let percent = info.percent else { return }
 
         if settings.chargeLimitEnabled, info.onACPower, settings.chargeLimitPercent < 100, percent >= settings.chargeLimitPercent {

@@ -1,3 +1,4 @@
+import AppKit
 import SwiftUI
 import NotchpulseCore
 
@@ -303,22 +304,12 @@ struct TimersView: View {
                 ScrollView {
                     VStack(spacing: 4) {
                         ForEach(module.timers.timers) { timer in
-                            HStack {
-                                Text(timer.label).lineLimit(1)
-                                Spacer()
-                                if let end = timer.endDate {
-                                    CountdownText(end: end).font(.system(size: 15, weight: .semibold).monospacedDigit())
-                                    Button { module.pauseTimer(timer.id) } label: { Image(systemName: "pause.fill") }.buttonStyle(.plain)
-                                } else {
-                                    Text(RemindersModule.format(timer.remaining ?? timer.duration))
-                                        .font(.system(size: 15, weight: .semibold).monospacedDigit()).foregroundStyle(.secondary)
-                                    Button { module.resumeTimer(timer.id) } label: { Image(systemName: "play.fill") }.buttonStyle(.plain)
-                                }
-                                Button { module.removeTimer(timer.id) } label: { Image(systemName: "xmark") }.buttonStyle(.plain)
-                                    .foregroundStyle(.secondary)
-                            }
+                            TimerRow(timer: timer, module: module)
+                                .transition(.asymmetric(insertion: .move(edge: .top).combined(with: .opacity),
+                                                        removal: .opacity))
                         }
                     }
+                    .animation(.spring(response: 0.35, dampingFraction: 0.85), value: module.timers.timers.map(\.id))
                 }
             }
             .frame(maxWidth: .infinity)
@@ -327,6 +318,61 @@ struct TimersView: View {
 
             StopwatchView(module: module).frame(width: 170)
         }
+    }
+}
+
+/// One timer: a ring that drains in real time, the time left, and controls.
+struct TimerRow: View {
+    let timer: CountdownTimer
+    @ObservedObject var module: RemindersModule
+
+    var body: some View {
+        HStack(spacing: 10) {
+            ZStack {
+                CountdownRing(state: ringState, color: .systemOrange, lineWidth: 3)
+                Image(systemName: timer.isRunning ? "timer" : "pause.fill")
+                    .font(.system(size: 9, weight: .semibold))
+                    .foregroundStyle(timer.isRunning ? Color.orange : NotchStyle.secondary)
+            }
+            .frame(width: 26, height: 26)
+            VStack(alignment: .leading, spacing: 1) {
+                Group {
+                    if let end = timer.endDate {
+                        CountdownText(end: end)
+                    } else {
+                        Text(RemindersModule.format(timer.remaining ?? timer.duration))
+                            .foregroundStyle(NotchStyle.secondary)
+                    }
+                }
+                .font(.system(size: 16, weight: .semibold, design: .rounded).monospacedDigit())
+                Text(timer.label).font(.system(size: 10)).foregroundStyle(NotchStyle.secondary).lineLimit(1)
+            }
+            Spacer(minLength: 4)
+            Button {
+                timer.isRunning ? module.pauseTimer(timer.id) : module.resumeTimer(timer.id)
+            } label: {
+                Image(systemName: timer.isRunning ? "pause.fill" : "play.fill")
+                    .font(.system(size: 10, weight: .bold))
+                    .frame(width: 24, height: 24)
+                    .background(Circle().fill(Color.orange.opacity(timer.isRunning ? 0.18 : 0.9)))
+                    .foregroundStyle(timer.isRunning ? Color.orange : Color.black)
+            }
+            .buttonStyle(.plain)
+            Button { module.removeTimer(timer.id) } label: {
+                Image(systemName: "xmark").font(.system(size: 9, weight: .bold))
+                    .frame(width: 24, height: 24)
+                    .background(Circle().fill(Color.white.opacity(0.08)))
+            }
+            .buttonStyle(.plain)
+            .foregroundStyle(NotchStyle.secondary)
+        }
+        .padding(.vertical, 5).padding(.horizontal, 8)
+        .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(NotchStyle.cardFill))
+    }
+
+    private var ringState: CountdownRingState {
+        if let end = timer.endDate { return .running(end: end, total: timer.duration) }
+        return .paused(remaining: timer.remaining ?? timer.duration, total: timer.duration)
     }
 }
 
@@ -371,22 +417,32 @@ struct PomodoroView: View {
 
     var body: some View {
         let p = module.timers.pomodoro
+        let tint: Color = p.phase == .focus ? .orange : .green
+        let total = module.pomodoroDuration(p.phase)
         HStack(spacing: 24) {
-            VStack(alignment: .leading, spacing: 4) {
-                Text(p.phase.title.uppercased())
-                    .font(.system(size: 11, weight: .bold))
-                    .foregroundStyle(p.phase == .focus ? .orange : .green)
-                Group {
-                    if let end = p.endDate {
-                        CountdownText(end: end)
-                    } else {
-                        Text(RemindersModule.format(p.remaining ?? module.pomodoroDuration(p.phase)))
+            ZStack {
+                CountdownRing(state: p.endDate.map { CountdownRingState.running(end: $0, total: total) }
+                                ?? .paused(remaining: p.remaining ?? total, total: total),
+                              color: NSColor(tint), lineWidth: 6)
+                VStack(spacing: 2) {
+                    Text(p.phase.title.uppercased())
+                        .font(.system(size: 10, weight: .bold))
+                        .tracking(0.6)
+                        .foregroundStyle(tint)
+                    Group {
+                        if let end = p.endDate {
+                            CountdownText(end: end)
+                        } else {
+                            Text(RemindersModule.format(p.remaining ?? total))
+                        }
                     }
+                    .font(.system(size: 26, weight: .bold, design: .rounded).monospacedDigit())
+                    Text("\(p.completedFocusSessions) done today")
+                        .font(.system(size: 9)).foregroundStyle(NotchStyle.secondary)
                 }
-                .font(.system(size: 44, weight: .bold, design: .rounded).monospacedDigit())
-                Text("\(p.completedFocusSessions) focus session\(p.completedFocusSessions == 1 ? "" : "s") today")
-                    .font(.system(size: 10)).foregroundStyle(.secondary)
             }
+            .frame(width: 130, height: 130)
+            .animation(.easeInOut(duration: 0.3), value: p.phase)
             Spacer()
             VStack(spacing: 8) {
                 if p.isRunning {

@@ -80,7 +80,7 @@ final class RemindersModule: NotchModule, ObservableObject, NotchAlertHandler {
         pendingNotificationIDs.removeAll()
         reminderStore.flush(); alarmStore.flush(); timerStore.flush()
         SoundPlayer.shared.stop()
-        IndicatorCenter.shared.set(nil, from: id)
+        IndicatorCenter.shared.clearCountdown()
     }
 
     func makeView() -> AnyView { AnyView(RemindersView(module: self)) }
@@ -190,14 +190,19 @@ final class RemindersModule: NotchModule, ObservableObject, NotchAlertHandler {
     }
 
     private func updateIndicator() {
-        var candidates: [(Date, Color)] = []
-        if let end = timers.pomodoro.endDate { candidates.append((end, timers.pomodoro.phase == .focus ? .orange : .green)) }
-        for t in timers.timers { if let end = t.endDate { candidates.append((end, .white)) } }
-        for a in alarms where a.isEnabled { if let s = a.snoozedUntil { candidates.append((s, .yellow)) } }
-        if let soonest = candidates.min(by: { $0.0 < $1.0 }) {
-            IndicatorCenter.shared.set(.countdown(end: soonest.0, tint: soonest.1), from: id)
+        var candidates: [(end: Date, total: TimeInterval, tint: Color)] = []
+        let p = timers.pomodoro
+        if let end = p.endDate {
+            candidates.append((end, pomodoroDuration(p.phase), p.phase == .focus ? Color.orange : Color.green))
+        }
+        for t in timers.timers { if let end = t.endDate { candidates.append((end, t.duration, Color.orange)) } }
+        for a in alarms where a.isEnabled {
+            if let s = a.snoozedUntil { candidates.append((s, TimeInterval(max(1, settings.snoozeMinutes) * 60), Color.yellow)) }
+        }
+        if let soonest = candidates.min(by: { $0.end < $1.end }) {
+            IndicatorCenter.shared.setCountdown(end: soonest.end, total: soonest.total, tint: soonest.tint)
         } else {
-            IndicatorCenter.shared.set(nil, from: id)
+            IndicatorCenter.shared.clearCountdown()
         }
     }
 
