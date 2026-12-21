@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Notchpulse: your Mac's control center, right in the notch</title>
+  <meta name="description" content="Notchpulse is a native macOS app that lives in the notch. Temperature and battery health, music control, reminders, alarms and timers. Light on battery. No network, no tracking.">
+  <meta name="theme-color" content="#0b0b0f" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#f6f6f8" media="(prefers-color-scheme: light)">
+  <meta property="og:title" content="Notchpulse">
+  <meta property="og:description" content="Your Mac's control center, right in the notch.">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <script>
+    // Apply the saved theme before first paint.
+    (function () {
+      var t = localStorage.getItem("theme");
+      if (t) document.documentElement.dataset.theme = t;
+    })();
+  </script>
+</head>
+<body>
+  <header class="nav">
+    <a class="brand" href="#top" aria-label="Notchpulse home">
+      <span class="brand-mark" aria-hidden="true"></span> Notchpulse
+    </a>
+    <nav>
+      <a href="#features">Features</a>
+      <a href="#battery">Battery</a>
+      <a href="#privacy">Privacy</a>
+      <a href="#faq">FAQ</a>
+      <button class="theme-toggle" type="button" aria-label="Switch light or dark mode">
+        <span class="sun" aria-hidden="true">☀︎</span><span class="moon" aria-hidden="true">☾</span>
+      </button>
+    </nav>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <p class="eyebrow">Native macOS app · macOS 14 or later</p>
+      <h1>Your Mac's control center,<br><span class="grad">right in the notch.</span></h1>
+      <p class="lede">Temperature and battery health, music control, reminders, alarms and timers, one hover away. Built in Swift, light on battery, and nothing ever leaves your Mac.</p>
+      <div class="cta">
+        <a class="btn primary" href="https://github.com/vishnu-vikas-5/notchpulse/releases">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16.4 12.6c0-2.4 2-3.5 2-3.6-1.1-1.6-2.8-1.8-3.4-1.8-1.4-.1-2.8.9-3.5.9-.7 0-1.8-.8-3-.8-1.5 0-3 .9-3.8 2.3-1.6 2.8-.4 7 1.2 9.3.8 1.1 1.7 2.4 2.9 2.3 1.2 0 1.6-.7 3-.7s1.8.7 3 .7c1.3 0 2.1-1.1 2.8-2.3.9-1.3 1.3-2.6 1.3-2.6s-2.5-1-2.5-3.7zM14.1 5.5c.6-.8 1.1-1.9 1-3-1 0-2.1.6-2.8 1.4-.6.7-1.2 1.8-1 2.9 1.1.1 2.1-.5 2.8-1.3z"/></svg>
+          Download for Mac
+        </a>
+        <a class="btn ghost" href="https://github.com/vishnu-vikas-5/notchpulse">View source on GitHub</a>
+      </div>
+      <p class="fine">Free and open source. Apple Silicon first, Intel supported.</p>
+
+      <div class="stage" aria-label="Animated preview of the Notchpulse panel">
+        <div class="screen">
+          <div class="menubar">
+            <span class="mb-left"><b></b>Finder&nbsp;&nbsp;File&nbsp;&nbsp;Edit&nbsp;&nbsp;View</span>
+            <span class="mb-right">Wed 9:41</span>
+          </div>
+          <div class="notch" data-mode="collapsed">
+            <div class="wing left"><span class="dot"></span></div>
+            <div class="wing right"><span class="eq"><i></i><i></i><i></i><i></i></span></div>
+            <div class="panel">
+              <div class="tabs">
+                <span class="tab" data-tab="health">🌡</span><span class="tab" data-tab="music">♪</span><span class="tab" data-tab="alarm">⏰</span><span class="tab" data-tab="calendar">▦</span>
+              </div>
+              <div class="view health">
+                <div class="status"><span class="sdot"></span><strong>Cool</strong><em>Thermal state: nominal</em></div>
+                <div class="chips"><span><b>48°</b>CPU</span><span><b>44°</b>GPU</span><span><b>39°</b>SSD</span><span><b>31°</b>Battery</span></div>
+                <svg class="graph" viewBox="0 0 200 40" preserveAspectRatio="none"><path d="M0 30 L20 28 L40 29 L60 22 L80 24 L100 18 L120 20 L140 15 L160 19 L180 17 L200 18"/></svg>
+                <div class="batt">🔋 <b>87%</b> · Health 92% · 214 cycles · 6.1 W</div>
+              </div>
+              <div class="view music">
+                <div class="art"></div>
+                <div class="meta">
+                  <strong>Midnight Drive</strong><em>The Night Shift</em>
+                  <div class="bar"><span></span></div>
+                  <div class="ctrls">◀◀ &nbsp; ❚❚ &nbsp; ▶▶</div>
+                </div>
+              </div>
+              <div class="view alarm">
+                <div class="alarm-ico">⏰</div>
+                <div class="meta"><strong>Stand-up meeting</strong><em>Alarm · 10:00 AM</em></div>
+                <div class="alarm-btns"><span class="dismiss">Dismiss</span><span class="snooze">Snooze 9 min</span></div>
+              </div>
+              <div class="view calendar">
+                <div class="meta"><em class="cap">NEXT</em><strong>Design review</strong><em>11:30 AM – 12:00 PM · starts in 12 min</em></div>
+                <span class="join">Join Zoom</span>
+              </div>
+            </div>
+          </div>
+          <div class="wallpaper"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="features" class="features">
+      <h2>Everything you check ten times a day, in one place</h2>
+      <div class="grid">
+        <article class="card">
+          <div class="ico">🌡</div>
+          <h3>Temperature</h3>
+          <p>CPU, GPU, SSD and battery temperatures where your Mac exposes them, fan speed, and a history graph from 5 to 60 minutes. Plain status at a glance: Cool, Warm or Hot. See the top 3 CPU-heavy apps and quit one, with a confirm step.</p>
+          <ul><li>Battery health, cycle count and power draw</li><li>Charge protection notification (default 80%)</li><li>Heat alert if your Mac stays hot</li></ul>
+        </article>
+        <article class="card">
+          <div class="ico">♪</div>
+          <h3>Music</h3>
+          <p>Title, artist, artwork, a seek bar, volume and play, pause and skip for Apple Music and Spotify. Anything else, from browser video to podcasts and VLC, gets play/pause and skip through the standard media keys.</p>
+          <ul><li>A tiny equalizer beside the notch while music plays</li><li>Updates from track-change events, never polling</li></ul>
+        </article>
+        <article class="card">
+          <div class="ico">⏰</div>
+          <h3>Reminders and alarms</h3>
+          <p>Type "call mom in 20 min" or "pay rent tomorrow 9am" right in the notch. One-time and weekday alarms with a sound and snooze, timers, a stopwatch and a Pomodoro mode with the countdown beside the notch.</p>
+          <ul><li>Alarms show even over full-screen apps</li><li>Optional sync with Apple Reminders</li></ul>
+        </article>
+        <article class="card">
+          <div class="ico">▦</div>
+          <h3>Calendar</h3>
+          <p>Your next event with a live countdown, and a one-click Join button when the invite has a Zoom, Google Meet or Microsoft Teams link.</p>
+          <ul><li>Refreshes only when your calendar changes</li></ul>
+        </article>
+        <article class="card">
+          <div class="ico">✦</div>
+          <h3>Extras</h3>
+          <p>Each one optional: clipboard history (last 20 items, kept in memory), a file shelf you drag files onto and out of, a quick scratchpad, and a mini system view with CPU, memory pressure, disk space and network speed.</p>
+          <ul><li>Password managers ignored by default</li></ul>
+        </article>
+        <article class="card">
+          <div class="ico">⌁</div>
+          <h3>Fits every Mac</h3>
+          <p>Lines up with the notch on MacBook Pro and Air, or shows a small pill at the top center on Macs without one. Opens on hover or click, works across displays and Spaces, and can hide in full-screen apps.</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="battery" class="battery">
+      <div class="battery-copy">
+        <h2>Light on battery, by design</h2>
+        <p>Battery efficiency was the first requirement, not an afterthought.</p>
+        <ul class="checks">
+          <li><b>Nothing polls while the notch is closed.</b> Notchpulse listens for system events: thermal state, power source, track changes and calendar changes.</li>
+          <li><b>One shared timer.</b> Every periodic task runs on a single scheduler with generous leeway, so macOS can combine wakeups.</li>
+          <li><b>Sensors sample only while you look.</b> Every 2 seconds while the panel is open, and they stop the moment it closes.</li>
+          <li><b>Pauses when the screen is off.</b> Sampling stops when the display sleeps, and Low Power Mode slows it to once a minute.</li>
+          <li><b>Off means off.</b> A module you turn off does no work at all.</li>
+          <li><b>See it yourself.</b> Settings shows Notchpulse's own average CPU use. The target is under 0.1% while idle.</li>
+        </ul>
+      </div>
+      <div class="meter" aria-hidden="true">
+        <div class="meter-ring"><span>&lt;0.1%</span><small>idle CPU target</small></div>
+      </div>
+    </section>
+
+    <section id="privacy" class="privacy">
+      <div class="lock" aria-hidden="true">🔒</div>
+      <h2>No network, no tracking</h2>
+      <p>Notchpulse has no accounts and no analytics, and it never connects to the internet. Your reminders, notes and settings are stored on your Mac, in <code>~/Library/Application&nbsp;Support/Notchpulse</code>. This website doesn't track you either.</p>
+    </section>
+
+    <section id="faq" class="faq">
+      <h2>Questions</h2>
+      <details>
+        <summary>Why are some temperatures missing, or different from another app?</summary>
+        <p>Detailed temperatures come from interfaces Apple doesn't officially support (AppleSMC and IOHIDEventSystemClient). Sensors differ by Mac model and chip, so readings may differ by Mac, and a future macOS update could change them. Notchpulse hides any reading it can't read reliably rather than show a wrong number, and it always shows the system thermal state.</p>
+      </details>
+      <details>
+        <summary>Will an alarm wake my Mac?</summary>
+        <p>No. Your Mac must be awake for sound alarms. If it is asleep, the alarm goes off when it wakes. Every alarm is also scheduled as a macOS notification as a backup.</p>
+      </details>
+      <details>
+        <summary>Which music apps work?</summary>
+        <p>Music control is most complete for Apple Music and Spotify: track details, artwork (Apple Music), seek and volume. Other apps, like browsers, podcast apps and VLC, get play/pause, next and previous through the system media keys.</p>
+      </details>
+      <details>
+        <summary>What permissions does it ask for?</summary>
+        <p>Only what a feature you use needs, and Notchpulse explains each one before macOS asks: Automation for Music and Spotify, Accessibility to send media keys to other apps, and Calendar or Reminders if you turn those on.</p>
+      </details>
+      <details>
+        <summary>My Mac doesn't have a notch. Does it work?</summary>
+        <p>Yes. Notchpulse shows a small pill at the top center of the screen, with the same panel underneath.</p>
+      </details>
+      <details>
+        <summary>How do I open it the first time?</summary>
+        <p>The download isn't notarized yet. After unzipping, right-click Notchpulse and choose Open, or allow it in System Settings &gt; Privacy &amp; Security.</p>
+      </details>
+    </section>
+
+    <section class="final-cta">
+      <h2>Put your notch to work</h2>
+      <a class="btn primary" href="https://github.com/vishnu-vikas-5/notchpulse/releases">Download for Mac</a>
+    </section>
+  </main>
+
+  <footer>
+    <p>Notchpulse · Open source on <a href="https://github.com/vishnu-vikas-5/notchpulse">GitHub</a> · No network, no tracking.</p>
+  </footer>
+
+  <script src="script.js" defer></script>
+</body>
+</html>
