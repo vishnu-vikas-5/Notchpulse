@@ -241,6 +241,7 @@ final class NotchController {
         if alert != nil {
             // Alarms must always be visible, even over full-screen apps.
             for i in entries.indices {
+                entries[i].hiddenForFullScreen = false
                 entries[i].panel.orderFrontRegardless()
                 env.registry.setVisible(nil)
                 entries[i].panel.setFrame(entries[i].model.layout.expandedFrame, display: true)
