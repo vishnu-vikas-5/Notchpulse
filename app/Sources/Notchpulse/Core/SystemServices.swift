@@ -70,6 +70,17 @@ enum Notifier {
         center.add(UNNotificationRequest(identifier: id, content: content, trigger: trigger))
     }
 
+    /// Removes scheduled (not yet shown) notifications; leaves delivered ones in Notification Center.
+    static func removePending(ids: [String]) {
+        guard let center, !ids.isEmpty else { return }
+        center.removePendingNotificationRequests(withIdentifiers: ids)
+    }
+
+    static func removeDelivered(ids: [String]) {
+        guard let center, !ids.isEmpty else { return }
+        center.removeDeliveredNotifications(withIdentifiers: ids)
+    }
+
     static func cancel(ids: [String]) {
         guard let center, !ids.isEmpty else { return }
         center.removePendingNotificationRequests(withIdentifiers: ids)

@@ -11,6 +11,8 @@ struct NotchAlert: Identifiable, Equatable {
     var subtitle: String?
     var canSnooze: Bool
     var symbolName: String
+    var primaryLabel: String = "Dismiss"
+    var secondaryLabel: String = "Snooze"
 }
 
 @MainActor

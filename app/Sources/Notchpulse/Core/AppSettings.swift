@@ -138,7 +138,7 @@ final class AppSettings: ObservableObject {
         mediaRemoteEnabled = (d.object(forKey: "mediaRemoteEnabled") as? Bool) ?? false
         equalizerEnabled = (d.object(forKey: "equalizerEnabled") as? Bool) ?? true
 
-        alarmSound = d.string(forKey: "alarmSound") ?? "Radar"
+        alarmSound = d.string(forKey: "alarmSound") ?? "Submarine"
         timerSound = d.string(forKey: "timerSound") ?? "Glass"
         snoozeMinutes = (d.object(forKey: "snoozeMinutes") as? Int) ?? 9
         pomodoroFocusMinutes = (d.object(forKey: "pomodoroFocusMinutes") as? Int) ?? 25

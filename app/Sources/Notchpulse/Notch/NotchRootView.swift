@@ -203,14 +203,14 @@ struct AlertView: View {
             Spacer(minLength: 0)
             VStack(spacing: 10) {
                 Button { alerts.dismissCurrent() } label: {
-                    Text("Dismiss").font(.headline).frame(width: 120, height: 36)
+                    Text(alert.primaryLabel).font(.headline).frame(width: 120, height: 36)
                 }
                 .buttonStyle(.borderedProminent)
                 .tint(.orange)
                 .keyboardShortcut(.defaultAction)
                 if alert.canSnooze {
                     Button { alerts.snoozeCurrent() } label: {
-                        Text("Snooze").font(.headline).frame(width: 120, height: 30)
+                        Text(alert.secondaryLabel).font(.headline).frame(width: 120, height: 30)
                     }
                     .buttonStyle(.bordered)
                 }
