@@ -35,7 +35,18 @@ Every push to `main` builds and unit-tests the app on a GitHub-hosted macOS runn
 
 Get `Notchpulse.zip` from [GitHub Releases](https://github.com/vishnu-vikas-5/notchpulse/releases/latest), unzip it and drag Notchpulse to Applications.
 
-The app is unsigned (ad-hoc signed, not notarized). The first time you open it, right-click Notchpulse and choose Open, then Open again. On macOS 15 and later, if that isn't offered, open System Settings > Privacy & Security and click Open Anyway.
+The app is ad-hoc signed but not notarized by Apple, so the first launch shows "Notchpulse Not Opened: Apple could not verify…". To allow it once:
+
+1. Click **Done**.
+2. Open System Settings > Privacy & Security, scroll down, and click **Open Anyway** next to the Notchpulse message. Confirm with your password.
+
+Or in Terminal, after moving the app to Applications:
+
+```sh
+xattr -dr com.apple.quarantine /Applications/Notchpulse.app
+```
+
+Removing the warning entirely needs a Developer ID certificate and notarization (paid Apple Developer Program). `build-app.sh` already supports this: `SIGN_ID="Developer ID Application: …" ./scripts/build-app.sh`, then notarize with `xcrun notarytool`.
 
 ## Architecture
 

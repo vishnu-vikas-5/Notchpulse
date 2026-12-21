@@ -10,6 +10,8 @@
   <meta property="og:title" content="Notchpulse">
   <meta property="og:description" content="Your Mac's control center, right in the notch.">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <meta property="og:image" content="https://notchpulse.vercel.app/icon-512.png">
   <link rel="stylesheet" href="styles.css">
   <script>
     (function () {
@@ -60,7 +62,7 @@
   <header class="nav">
     <div class="nav-inner">
       <a class="brand" href="#top" aria-label="Notchpulse home">
-        <svg class="brand-logo" viewBox="0 0 40 24" aria-hidden="true"><path d="M10 0h20v6a5 5 0 0 1-5 5H15a5 5 0 0 1-5-5z" fill="currentColor"/></svg>
+        <img class="brand-logo" src="icon-512.png" alt="" width="28" height="28">
         <span>Notchpulse</span>
       </a>
       <nav aria-label="Main">
@@ -89,7 +91,7 @@
           <a class="btn primary large" href="https://github.com/vishnu-vikas-5/notchpulse/releases/latest/download/Notchpulse.zip"><svg><use href="#i-apple"/></svg>Download for Mac</a>
           <a class="btn ghost large" href="#features">See what it does</a>
         </div>
-        <p class="fine">Apple Silicon and Intel · Unsigned build: the first time, right-click the app and choose Open</p>
+        <p class="fine">macOS 14 or later · Apple Silicon and Intel · <a href="#install">First launch needs one extra step</a></p>
       </div>
 
       <!-- MacBook mock -->
@@ -298,16 +300,23 @@
     </section>
 
     <!-- Get started -->
-    <section class="section steps-sec">
+    <section id="install" class="section steps-sec">
       <div class="section-head reveal">
         <p class="kicker">Get started</p>
         <h2>Up and running in a minute.</h2>
+        <p class="sub">Notchpulse isn't notarized by Apple yet, so macOS asks you to confirm it the first time. You only do this once.</p>
       </div>
       <ol class="steps">
-        <li class="reveal"><span>1</span><h3>Download</h3><p>Grab the latest build from GitHub Releases and drag it to Applications.</p></li>
-        <li class="reveal"><span>2</span><h3>Open it</h3><p>The app is unsigned, so the first time, right-click it and choose Open. On macOS 15, use System Settings &gt; Privacy &amp; Security &gt; Open Anyway.</p></li>
+        <li class="reveal"><span>1</span><h3>Download and move</h3><p>Download Notchpulse.zip, open it, and drag Notchpulse into your Applications folder.</p></li>
+        <li class="reveal"><span>2</span><h3>Allow it once</h3><p>Open Notchpulse. When macOS says it was not opened, click Done, then go to System Settings &gt; Privacy &amp; Security, scroll down and click <b>Open Anyway</b>.</p></li>
         <li class="reveal"><span>3</span><h3>Hover the notch</h3><p>Pick your modules in Settings. Permissions are asked only when a feature needs them, after Notchpulse explains why.</p></li>
       </ol>
+      <details class="reveal terminal-tip">
+        <summary>Prefer Terminal? One command does step 2</summary>
+        <p>After moving the app to Applications, run this, then open Notchpulse normally:</p>
+        <pre><code>xattr -dr com.apple.quarantine /Applications/Notchpulse.app</code></pre>
+        <p>It removes the "downloaded from the internet" flag from Notchpulse only.</p>
+      </details>
     </section>
 
     <!-- FAQ -->
@@ -336,6 +345,10 @@
         <details class="reveal">
           <summary>My Mac doesn't have a notch. Does it work?</summary>
           <p>Yes. Notchpulse shows a small pill at the top center of the screen, with the same panel underneath. It works on external displays too.</p>
+        </details>
+        <details class="reveal">
+          <summary>Why does macOS say it "could not verify" Notchpulse?</summary>
+          <p>Apple shows that for any app that isn't notarized, which requires a paid Apple Developer membership. Notchpulse is signed locally but not notarized yet. Use Open Anyway in System Settings &gt; Privacy &amp; Security once, as in the steps above.</p>
         </details>
         <details class="reveal">
           <summary>Is it free?</summary>
@@ -383,7 +396,7 @@
 
   <footer>
     <div class="foot-inner">
-      <span class="brand small"><svg class="brand-logo" viewBox="0 0 40 24" aria-hidden="true"><path d="M10 0h20v6a5 5 0 0 1-5 5H15a5 5 0 0 1-5-5z" fill="currentColor"/></svg>Notchpulse</span>
+      <span class="brand small"><img class="brand-logo" src="icon-512.png" alt="" width="28" height="28">Notchpulse</span>
       <span>© 2026 Vishnu Vikas. All rights reserved.</span>
       <span class="foot-links"><a href="#feedback">Feedback</a><a href="https://github.com/vishnu-vikas-5/notchpulse">GitHub</a></span>
     </div>
