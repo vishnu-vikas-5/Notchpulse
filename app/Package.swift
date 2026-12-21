@@ -29,6 +29,7 @@ let package = Package(
                 .linkedFramework("EventKit"),
                 .linkedFramework("CoreAudio"),
                 .linkedFramework("AudioToolbox"),
+                .linkedFramework("Carbon"),
             ]
         ),
         .testTarget(
