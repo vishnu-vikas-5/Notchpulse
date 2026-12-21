@@ -1,0 +1,15 @@
+# macOS
+.DS_Store
+
+# Swift / Xcode
+app/.build/
+app/.swiftpm/
+app/dist/
+app/*.xcodeproj/
+DerivedData/
+xcuserdata/
+*.xcuserstate
+
+# Web
+web/node_modules/
+.vercel

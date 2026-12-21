@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleDevelopmentRegion</key>
+	<string>en</string>
+	<key>CFBundleExecutable</key>
+	<string>Notchpulse</string>
+	<key>CFBundleIdentifier</key>
+	<string>app.notchpulse.Notchpulse</string>
+	<key>CFBundleInfoDictionaryVersion</key>
+	<string>6.0</string>
+	<key>CFBundleName</key>
+	<string>Notchpulse</string>
+	<key>CFBundleDisplayName</key>
+	<string>Notchpulse</string>
+	<key>CFBundlePackageType</key>
+	<string>APPL</string>
+	<key>CFBundleShortVersionString</key>
+	<string>0.1.0</string>
+	<key>CFBundleVersion</key>
+	<string>1</string>
+	<key>LSMinimumSystemVersion</key>
+	<string>14.0</string>
+	<key>LSApplicationCategoryType</key>
+	<string>public.app-category.utilities</string>
+	<key>LSUIElement</key>
+	<true/>
+	<key>NSHighResolutionCapable</key>
+	<true/>
+	<key>NSHumanReadableCopyright</key>
+	<string>Notchpulse. No network, no tracking.</string>
+	<key>NSAppleEventsUsageDescription</key>
+	<string>Notchpulse controls Apple Music and Spotify (play, pause, skip, volume, seek) and reads the current track. Nothing leaves your Mac.</string>
+	<key>NSCalendarsFullAccessUsageDescription</key>
+	<string>Notchpulse shows your next event and a Join button for video calls. Your calendar never leaves your Mac.</string>
+	<key>NSRemindersFullAccessUsageDescription</key>
+	<string>Notchpulse can sync its reminders with Apple Reminders if you turn sync on. Nothing leaves your Mac.</string>
+</dict>
+</plist>
