@@ -5,7 +5,17 @@
 Notchpulse is a native macOS app (Swift, SwiftUI and AppKit, no Electron, no web views) that lives in the notch, or in a small pill at the top center on Macs without one. It shows your Mac's temperature and health, controls music, and handles reminders, alarms and timers. Battery efficiency is the top requirement: see [PERFORMANCE.md](PERFORMANCE.md).
 
 - `app/`: the macOS app (Swift Package, macOS 14+, Apple Silicon first, Intel best effort)
-- `web/`: the landing page (static HTML, deployed on Vercel)
+- `web/`: the landing page (static HTML), live at https://notchpulse.vercel.app
+- [VERIFY.md](VERIFY.md): what to check on a real Mac (sensors, notch placement, permissions, alarm sound)
+- [PERFORMANCE.md](PERFORMANCE.md): battery design and how to measure it with Instruments
+
+## Features
+
+- **Health:** CPU, GPU, SSD and battery temperatures where available, history graph (5 to 60 min), thermal state (Cool/Warm/Hot), fan speed, top 3 CPU-heavy processes with confirmed Quit, battery health, cycles, watts, time remaining and charger wattage, charge-protection notification, plugged-in-at-100% reminder and heat alert.
+- **Music:** Apple Music and Spotify through compiled AppleScript (title, artist, artwork for Music, progress, seek, volume, transport). Any other app through system media keys. Optional, off-by-default MediaRemote Now Playing reader. Equalizer beside the notch.
+- **Reminders, alarms and timers:** natural-language quick add, snooze, edit and complete; one-time and weekday alarms with sound and snooze; timers, stopwatch and Pomodoro. Optional two-way sync with Apple Reminders.
+- **Calendar peek:** next event, countdown and a Join button for Zoom, Meet and Teams links.
+- **Extras (each optional):** clipboard history, file shelf, quick notes, system mini-view.
 
 ## Build and run
 
@@ -29,6 +39,12 @@ The app is ad-hoc signed, not notarized. The first time you open a downloaded co
 - **One shared scheduler.** All periodic and one-shot work goes through `Scheduler`, which arms a single `DispatchSourceTimer` for the earliest deadline with generous leeway, so wakeups coalesce. Periodic jobs pause while the display is off.
 - **Event-driven.** Thermal state, power source, track changes and calendar changes come from system notifications, not polling.
 - **Notch panel.** A borderless, non-activating `NSPanel` above the menu bar, aligned with `NSScreen.safeAreaInsets` and `auxiliaryTopLeftArea`/`auxiliaryTopRightArea`. It joins all Spaces, can hide over full-screen apps, and is always shown when an alarm or timer goes off.
+
+## Unsupported interfaces
+
+Detailed temperatures and fan speeds use **undocumented macOS interfaces**: the AppleSMC kernel service and the private `IOHIDEventSystemClient` API (looked up at runtime with `dlsym`). Apple does not support them, sensor keys differ by chip and model, and they may break in any new macOS version. Notchpulse keeps a table of SMC keys per chip family (`app/Sources/NotchpulseCore/ChipSensorTable.swift`), hides any reading that fails or is implausible instead of showing a wrong number, and always falls back to the public `ProcessInfo.thermalState`. The optional MediaRemote reader is also private and restricted on recent macOS versions; it is off by default and fails quietly.
+
+Alarms cannot wake a sleeping Mac. If it is asleep, the alarm goes off when it wakes.
 
 ## Privacy
 
