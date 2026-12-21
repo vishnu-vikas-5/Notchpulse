@@ -113,11 +113,7 @@ struct ShelfView: View {
                                         .resizable().frame(width: 44, height: 44)
                                     Text(item.url.lastPathComponent).font(.system(size: 9)).lineLimit(1).frame(width: 70)
                                 }
-                                .onDrag { NSItemProvider(contentsOf: item.url) ?? NSItemProvider() }
-                                .contextMenu {
-                                    Button("Show in Finder") { NSWorkspace.shared.activateFileViewerSelecting([item.url]) }
-                                    Button("Remove from shelf") { module.removeFromShelf(item) }
-                                }
+                                .overlay(ShelfDragHandle(urls: [item.url], onRemove: { module.removeFromShelf(item) }))
                             }
                         }
                         .padding(10)
@@ -127,7 +123,14 @@ struct ShelfView: View {
             .onDrop(of: [.fileURL], isTargeted: $targeted) { providers in module.handleDrop(providers) }
             if !module.shelf.isEmpty {
                 HStack {
-                    Text("\(module.shelf.count) item\(module.shelf.count == 1 ? "" : "s") · right-click for options")
+                    if module.shelf.count > 1 {
+                        Label("Drag all \(module.shelf.count)", systemImage: "square.stack.3d.up")
+                            .font(.system(size: 10, weight: .medium))
+                            .padding(.horizontal, 8).padding(.vertical, 3)
+                            .background(Capsule().fill(Color.white.opacity(0.1)))
+                            .overlay(ShelfDragHandle(urls: module.shelf.map(\.url)))
+                    }
+                    Text("Drag out to share · right-click for more")
                         .font(.system(size: 10)).foregroundStyle(.secondary)
                     Spacer()
                     Button("Clear shelf") { module.clearShelf() }.buttonStyle(.plain).foregroundStyle(.secondary)
