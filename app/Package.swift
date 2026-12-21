@@ -28,6 +28,7 @@ let package = Package(
                 .linkedFramework("UserNotifications"),
                 .linkedFramework("EventKit"),
                 .linkedFramework("CoreAudio"),
+                .linkedFramework("AudioToolbox"),
             ]
         ),
         .testTarget(
