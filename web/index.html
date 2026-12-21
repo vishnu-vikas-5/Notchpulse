@@ -248,7 +248,7 @@
       <div class="section-head reveal">
         <p class="kicker">Battery first</p>
         <h2>It sleeps when you're not looking.</h2>
-        <p class="sub">Most status apps wake up every second to check things. Notchpulse waits for macOS to tell it something changed.</p>
+        <p class="sub">Many status apps check things on a timer, often every second. Notchpulse mostly waits for macOS to tell it something changed.</p>
       </div>
 
       <div class="timeline reveal" aria-label="Illustration of wakeups over time">
@@ -269,7 +269,7 @@
       </div>
 
       <div class="stats">
-        <div class="stat reveal"><b>0</b><span>polling timers while the notch is closed</span></div>
+        <div class="stat reveal"><b>0</b><span>per-second checks while the notch is closed</span></div>
         <div class="stat reveal"><b>1</b><span>shared scheduler, so macOS can combine wakeups</span></div>
         <div class="stat reveal"><b>2 s</b><span>sensor sampling, only while the panel is open</span></div>
         <div class="stat reveal"><b>&lt;0.1%</b><span>idle CPU target, shown live in Settings</span></div>
