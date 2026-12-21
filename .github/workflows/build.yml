@@ -29,6 +29,16 @@ jobs:
         working-directory: app
         run: ./scripts/build-app.sh
 
+      - name: Check the zipped app's signature survives unzipping
+        working-directory: app/dist
+        run: |
+          rm -rf /tmp/unzipped && mkdir /tmp/unzipped
+          ditto -x -k Notchpulse.zip /tmp/unzipped
+          codesign --verify --strict --verbose=2 /tmp/unzipped/Notchpulse.app
+          test -f /tmp/unzipped/Notchpulse.app/Contents/Resources/AppIcon.icns
+          # Gatekeeper rejects ad-hoc signed apps by design; shown for information only.
+          spctl --assess --type execute -vv /tmp/unzipped/Notchpulse.app || true
+
       - uses: actions/upload-artifact@v4
         with:
           name: Notchpulse

@@ -25,20 +25,24 @@ rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 cp "$BIN_DIR/$APP_NAME" "$APP/Contents/MacOS/$APP_NAME"
 cp Resources/Info.plist "$APP/Contents/Info.plist"
-if [ -f Resources/AppIcon.icns ]; then
-  cp Resources/AppIcon.icns "$APP/Contents/Resources/AppIcon.icns"
-  /usr/libexec/PlistBuddy -c "Add :CFBundleIconFile string AppIcon" "$APP/Contents/Info.plist" || true
-fi
+cp Resources/AppIcon.icns "$APP/Contents/Resources/AppIcon.icns"
+printf 'APPL????' > "$APP/Contents/PkgInfo"
+# Strip any extended attributes picked up during the build so the signature is clean.
+xattr -cr "$APP"
 
 echo "==> signing (${SIGN_ID})"
 if [ "$SIGN_ID" = "-" ]; then
   # Ad-hoc signature for local use. Hardened runtime is skipped so the
   # app runs without notarization; macOS still asks for each permission.
-  codesign --force --sign - --entitlements Resources/Notchpulse.entitlements "$APP"
+  codesign --force --sign - --timestamp=none --entitlements Resources/Notchpulse.entitlements "$APP"
 else
   codesign --force --options runtime --timestamp --sign "$SIGN_ID" \
     --entitlements Resources/Notchpulse.entitlements "$APP"
 fi
+
+echo "==> verifying signature"
+codesign --verify --strict --verbose=2 "$APP"
+codesign -dv "$APP" 2>&1 | grep -E "Identifier|Signature|Format" || true
 
 echo "==> zipping"
 (cd "$DIST" && rm -f "$APP_NAME.zip" && ditto -c -k --keepParent "$APP_NAME.app" "$APP_NAME.zip")
