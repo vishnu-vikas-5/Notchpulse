@@ -7,6 +7,8 @@ struct SettingsView: View {
                 .tabItem { Label("General", systemImage: "gearshape") }
             ModulesSettingsView()
                 .tabItem { Label("Modules", systemImage: "square.grid.2x2") }
+            HealthSettingsView()
+                .tabItem { Label("Health", systemImage: "thermometer.medium") }
             BatteryImpactView()
                 .tabItem { Label("Battery impact", systemImage: "leaf") }
         }

@@ -5,5 +5,6 @@ import Foundation
 @MainActor
 enum ModuleCatalog {
     static func registerAll(in registry: ModuleRegistry) {
+        registry.register(.thermal) { ThermalModule() }
     }
 }
