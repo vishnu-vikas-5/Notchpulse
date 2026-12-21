@@ -109,6 +109,7 @@ struct CountdownText: View {
 
 struct ExpandedNotchView: View {
     @ObservedObject var model: NotchViewModel
+    @Namespace private var tabNamespace
     @EnvironmentObject private var registry: ModuleRegistry
     @EnvironmentObject private var alerts: AlertCenter
 
@@ -143,41 +144,55 @@ struct ExpandedNotchView: View {
     private var header: some View {
         HStack(spacing: 0) {
             // Left of the notch: module tabs.
-            HStack(spacing: 4) {
+            HStack(spacing: 2) {
                 ForEach(registry.running) { id in
+                    let selected = model.selected == id && alerts.current == nil
                     Button {
-                        model.selected = id
+                        withAnimation(.spring(response: 0.3, dampingFraction: 0.85)) { model.selected = id }
                         registry.setVisible(alerts.current == nil ? id : nil)
                     } label: {
-                        Image(systemName: id.symbolName)
-                            .font(.system(size: 12, weight: .medium))
-                            .frame(width: 26, height: 22)
-                            .background(
-                                RoundedRectangle(cornerRadius: 6)
-                                    .fill(model.selected == id ? Color.white.opacity(0.18) : Color.clear))
+                        HStack(spacing: 5) {
+                            Image(systemName: id.symbolName).font(.system(size: 11, weight: .semibold))
+                            if selected {
+                                Text(id.title).font(.system(size: 11, weight: .semibold)).lineLimit(1).fixedSize()
+                            }
+                        }
+                        .padding(.horizontal, selected ? 9 : 7)
+                        .frame(height: 22)
+                        .foregroundStyle(selected ? Color.white : NotchStyle.secondary)
+                        .background {
+                            if selected {
+                                Capsule().fill(Color.white.opacity(0.16))
+                                    .matchedGeometryEffect(id: "tab", in: tabNamespace)
+                            }
+                        }
+                        .contentShape(Capsule())
                     }
                     .buttonStyle(.plain)
                     .help(id.title)
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.leading, 22)
+            .padding(.leading, 20)
 
             // The camera housing itself: keep it empty.
             Color.clear.frame(width: model.layout.hasNotch ? model.layout.notchSize.width : 8)
 
-            HStack(spacing: 10) {
-                Text(model.selected?.title ?? "")
-                    .font(.system(size: 11, weight: .semibold))
-                    .foregroundStyle(.secondary)
+            HStack(spacing: 12) {
+                Text(Date.now, format: .dateTime.weekday(.abbreviated).day().month(.abbreviated))
+                    .font(.system(size: 11, weight: .medium))
+                    .foregroundStyle(NotchStyle.secondary)
                 Button { model.openSettings() } label: {
-                    Image(systemName: "gearshape").font(.system(size: 12))
+                    Image(systemName: "gearshape.fill").font(.system(size: 11))
+                        .foregroundStyle(NotchStyle.secondary)
+                        .frame(width: 22, height: 22)
+                        .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
                 .help("Settings")
             }
             .frame(maxWidth: .infinity, alignment: .trailing)
-            .padding(.trailing, 22)
+            .padding(.trailing, 20)
         }
     }
 }
@@ -187,32 +202,44 @@ struct AlertView: View {
     @EnvironmentObject private var alerts: AlertCenter
 
     var body: some View {
-        HStack(spacing: 18) {
-            Image(systemName: alert.symbolName)
-                .font(.system(size: 40, weight: .semibold))
-                .foregroundStyle(.orange)
-                .symbolEffect(.pulse, options: .repeating)
-            VStack(alignment: .leading, spacing: 4) {
-                Text(alert.title)
-                    .font(.system(size: 22, weight: .bold))
-                    .lineLimit(2)
+        HStack(spacing: 16) {
+            ZStack {
+                Circle().fill(Color.orange.opacity(0.16))
+                Image(systemName: alert.symbolName)
+                    .font(.system(size: 28, weight: .semibold))
+                    .foregroundStyle(.orange)
+                    .symbolEffect(.pulse, options: .repeating)
+            }
+            .frame(width: 64, height: 64)
+            VStack(alignment: .leading, spacing: 3) {
                 if let subtitle = alert.subtitle {
-                    Text(subtitle).font(.callout).foregroundStyle(.secondary).lineLimit(2)
+                    Text(subtitle.uppercased())
+                        .font(.system(size: 10, weight: .semibold))
+                        .tracking(0.6)
+                        .foregroundStyle(NotchStyle.secondary)
+                        .lineLimit(1)
                 }
+                Text(alert.title)
+                    .font(.system(size: 22, weight: .bold, design: .rounded))
+                    .lineLimit(2)
             }
             Spacer(minLength: 0)
-            VStack(spacing: 10) {
+            VStack(spacing: 8) {
                 Button { alerts.dismissCurrent() } label: {
-                    Text(alert.primaryLabel).font(.headline).frame(width: 120, height: 36)
+                    Text(alert.primaryLabel).font(.system(size: 13, weight: .semibold))
+                        .frame(width: 128, height: 34)
+                        .background(Capsule().fill(Color.orange))
+                        .foregroundStyle(.black)
                 }
-                .buttonStyle(.borderedProminent)
-                .tint(.orange)
+                .buttonStyle(.plain)
                 .keyboardShortcut(.defaultAction)
                 if alert.canSnooze {
                     Button { alerts.snoozeCurrent() } label: {
-                        Text(alert.secondaryLabel).font(.headline).frame(width: 120, height: 30)
+                        Text(alert.secondaryLabel).font(.system(size: 12, weight: .medium))
+                            .frame(width: 128, height: 30)
+                            .background(Capsule().fill(Color.white.opacity(0.12)))
                     }
-                    .buttonStyle(.bordered)
+                    .buttonStyle(.plain)
                 }
             }
         }

@@ -13,7 +13,7 @@ struct ThermalView: View {
                 temperatureChips
                 if settings.showFans, !module.fans.isEmpty { fanRow }
                 TemperatureGraph(points: module.history, minutes: graphMinutes, unit: settings.temperatureUnit)
-                    .frame(height: 64)
+                    .frame(height: 56)
                     .overlay(alignment: .topTrailing) { rangePicker }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -25,6 +25,7 @@ struct ThermalView: View {
                 if settings.showTopProcesses { processList }
             }
             .frame(width: 210, alignment: .leading)
+            .notchCard(padding: 10)
         }
         .font(.system(size: 11))
         .onAppear { graphMinutes = min(graphMinutes, settings.historyMinutes) }
@@ -32,10 +33,12 @@ struct ThermalView: View {
 
     private var statusRow: some View {
         HStack(spacing: 8) {
-            Circle().fill(module.status.color).frame(width: 10, height: 10)
-            Text(module.status.label).font(.system(size: 18, weight: .bold))
+            Circle().fill(module.status.color).frame(width: 9, height: 9)
+                .shadow(color: module.status.color.opacity(0.6), radius: 4)
+            Text(module.status.label).font(.system(size: 20, weight: .bold, design: .rounded))
             Text("Thermal state: \(stateName(module.thermalState))")
-                .foregroundStyle(.secondary)
+                .font(.system(size: 10))
+                .foregroundStyle(NotchStyle.secondary)
         }
     }
 
@@ -54,16 +57,12 @@ struct ThermalView: View {
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
         } else {
-            HStack(spacing: 6) {
+            HStack(spacing: 10) {
                 ForEach(shown, id: \.0) { name, value, _ in
-                    VStack(spacing: 1) {
-                        Text(settings.temperatureUnit.format(value!))
-                            .font(.system(size: 14, weight: .semibold).monospacedDigit())
-                        Text(name).font(.system(size: 9)).foregroundStyle(.secondary)
-                    }
-                    .frame(minWidth: 52)
-                    .padding(.vertical, 4)
-                    .background(RoundedRectangle(cornerRadius: 8).fill(Color.white.opacity(0.08)))
+                    RingGauge(fraction: (value! - 20) / 80,
+                              color: RingGauge.color(forCelsius: value!),
+                              value: settings.temperatureUnit.format(value!),
+                              label: name)
                 }
             }
         }
@@ -198,7 +197,7 @@ struct TemperatureGraph: View {
             : cpu
         GeometryReader { geo in
             ZStack(alignment: .topLeading) {
-                RoundedRectangle(cornerRadius: 8).fill(Color.white.opacity(0.05))
+                RoundedRectangle(cornerRadius: 10, style: .continuous).fill(NotchStyle.cardFill)
                 if series.count >= 2 {
                     let values = series.map(\.1)
                     let lo = cpu.isEmpty ? 0 : (values.min()! - 3)
@@ -206,14 +205,23 @@ struct TemperatureGraph: View {
                     let span = max(hi - lo, 1)
                     let start = cutoff.timeIntervalSince1970
                     let width = TimeInterval(minutes * 60)
-                    Path { path in
-                        for (i, (date, value)) in series.enumerated() {
-                            let x = CGFloat((date.timeIntervalSince1970 - start) / width) * geo.size.width
-                            let y = geo.size.height - CGFloat((value - lo) / span) * (geo.size.height - 8) - 4
-                            i == 0 ? path.move(to: CGPoint(x: x, y: y)) : path.addLine(to: CGPoint(x: x, y: y))
-                        }
+                    let points = series.map { date, value in
+                        CGPoint(x: CGFloat((date.timeIntervalSince1970 - start) / width) * geo.size.width,
+                                y: geo.size.height - CGFloat((value - lo) / span) * (geo.size.height - 8) - 4)
                     }
-                    .stroke(Color.orange, style: StrokeStyle(lineWidth: 1.5, lineJoin: .round))
+                    Path { path in
+                        path.move(to: CGPoint(x: points[0].x, y: geo.size.height))
+                        points.forEach { path.addLine(to: $0) }
+                        path.addLine(to: CGPoint(x: points[points.count - 1].x, y: geo.size.height))
+                        path.closeSubpath()
+                    }
+                    .fill(LinearGradient(colors: [Color.orange.opacity(0.35), Color.orange.opacity(0)],
+                                         startPoint: .top, endPoint: .bottom))
+                    Path { path in
+                        path.move(to: points[0])
+                        points.dropFirst().forEach { path.addLine(to: $0) }
+                    }
+                    .stroke(Color.orange, style: StrokeStyle(lineWidth: 1.5, lineCap: .round, lineJoin: .round))
                     if !cpu.isEmpty {
                         Text("CPU \(unit.format(values.last!))")
                             .font(.system(size: 9)).foregroundStyle(.secondary).padding(4)

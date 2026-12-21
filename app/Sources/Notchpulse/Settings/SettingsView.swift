@@ -59,6 +59,13 @@ struct GeneralSettingsView: View {
                 Text("Notchpulse has no accounts, no analytics and makes no network connections. Everything stays on this Mac.")
                     .font(.callout).foregroundStyle(.secondary)
             }
+            Section("About") {
+                LabeledContent("Version", value: Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "dev")
+                Text("© 2026 Vishnu Vikas. All rights reserved.")
+                    .font(.callout).foregroundStyle(.secondary)
+                Link("Send feedback or ask a question",
+                     destination: URL(string: "https://github.com/vishnu-vikas-5/notchpulse/issues/new/choose")!)
+            }
         }
         .formStyle(.grouped)
     }

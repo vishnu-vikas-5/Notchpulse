@@ -25,7 +25,7 @@ struct NowPlayingCard: View {
 
             VStack(alignment: .leading, spacing: 6) {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(np.title).font(.system(size: 15, weight: .semibold)).lineLimit(1)
+                    Text(np.title).font(.system(size: 16, weight: .bold, design: .rounded)).lineLimit(1)
                     Text(np.artist).font(.system(size: 12)).foregroundStyle(.secondary).lineLimit(1)
                     if !np.album.isEmpty {
                         Text(np.album).font(.system(size: 11)).foregroundStyle(.tertiary).lineLimit(1)
@@ -222,7 +222,8 @@ struct ArtworkView: View {
                     .foregroundStyle(.white.opacity(0.85))
             }
         }
-        .clipShape(RoundedRectangle(cornerRadius: 12))
+        .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .shadow(color: .black.opacity(0.5), radius: 10, y: 4)
     }
 
     private var gradient: [Color] {
