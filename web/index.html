@@ -4,195 +4,389 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Notchpulse: your Mac's control center, right in the notch</title>
-  <meta name="description" content="Notchpulse is a native macOS app that lives in the notch. Temperature and battery health, music control, reminders, alarms and timers. Light on battery. No network, no tracking.">
-  <meta name="theme-color" content="#0b0b0f" media="(prefers-color-scheme: dark)">
-  <meta name="theme-color" content="#f6f6f8" media="(prefers-color-scheme: light)">
+  <meta name="description" content="Notchpulse is a native macOS app that lives in the notch: temperature and battery health, music control, reminders, alarms and timers. Light on battery. No network, no tracking.">
+  <meta name="theme-color" content="#07070a" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#f7f7f9" media="(prefers-color-scheme: light)">
   <meta property="og:title" content="Notchpulse">
   <meta property="og:description" content="Your Mac's control center, right in the notch.">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="styles.css">
   <script>
-    // Apply the saved theme before first paint.
     (function () {
       var t = localStorage.getItem("theme");
       if (t) document.documentElement.dataset.theme = t;
+      document.documentElement.classList.add("js");
     })();
   </script>
 </head>
 <body>
+  <!-- Icon sprite -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <symbol id="i-apple" viewBox="0 0 24 24"><path fill="currentColor" d="M16.4 12.6c0-2.4 2-3.5 2-3.6-1.1-1.6-2.8-1.8-3.4-1.8-1.4-.1-2.8.9-3.5.9-.7 0-1.8-.8-3-.8-1.5 0-3 .9-3.8 2.3-1.6 2.8-.4 7 1.2 9.3.8 1.1 1.7 2.4 2.9 2.3 1.2 0 1.6-.7 3-.7s1.8.7 3 .7c1.3 0 2.1-1.1 2.8-2.3.9-1.3 1.3-2.6 1.3-2.6s-2.5-1-2.5-3.7zM14.1 5.5c.6-.8 1.1-1.9 1-3-1 0-2.1.6-2.8 1.4-.6.7-1.2 1.8-1 2.9 1.1.1 2.1-.5 2.8-1.3z"/></symbol>
+      <symbol id="i-github" viewBox="0 0 24 24"><path fill="currentColor" d="M12 .5a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2.1c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1.1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1.1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.8-1.6-2.7-.3-5.5-1.3-5.5-5.9 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0c2.3-1.5 3.3-1.2 3.3-1.2.7 1.7.2 2.9.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.6-2.8 5.6-5.5 5.9.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0 0 12 .5z"/></symbol>
+      <symbol id="i-thermo" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="M14 14.8V5a2 2 0 1 0-4 0v9.8a4 4 0 1 0 4 0z"/><path fill="currentColor" d="M12 11v5.2a1.8 1.8 0 1 1 0 0z"/><circle cx="12" cy="18" r="1.8" fill="currentColor"/></symbol>
+      <symbol id="i-music" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="17" cy="16" r="3" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
+      <symbol id="i-alarm" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="7.5"/><path d="M12 9v4l2.5 2M4 4.5 6.5 2M20 4.5 17.5 2"/></g></symbol>
+      <symbol id="i-calendar" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></g><circle cx="8.5" cy="14.5" r="1.2" fill="currentColor"/><circle cx="12" cy="14.5" r="1.2" fill="currentColor"/></symbol>
+      <symbol id="i-grid" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/></g></symbol>
+      <symbol id="i-laptop" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="4" y="4.5" width="16" height="11" rx="1.8"/><path d="M2 19.5h20M10 4.5h4v1.2a1 1 0 0 1-1 1h-2a1 1 0 0 1-1-1z"/></g></symbol>
+      <symbol id="i-leaf" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M5 19c0-8 5-13 15-14-1 10-6 15-14 15M5 19l7-7"/></symbol>
+      <symbol id="i-lock" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></g></symbol>
+      <symbol id="i-wifioff" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 3l18 18M8.5 12.6a5 5 0 0 1 6 0M5 9a10 10 0 0 1 4.2-2.2M19 9a10 10 0 0 0-6-2.8"/><circle cx="12" cy="17" r="1" fill="currentColor"/></g></symbol>
+      <symbol id="i-eyeoff" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 3l18 18M10.6 6.1A9.8 9.8 0 0 1 12 6c5 0 9 6 9 6a16 16 0 0 1-2.6 3.1M6.6 7.6C4.3 9.2 3 12 3 12s4 6 9 6a8.6 8.6 0 0 0 3.4-.7"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></g></symbol>
+      <symbol id="i-user" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/><path d="M3 3l18 18"/></g></symbol>
+      <symbol id="i-drive" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M5 13l2-8h10l2 8"/><circle cx="17" cy="16.5" r=".9" fill="currentColor"/></g></symbol>
+      <symbol id="i-check" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+      <symbol id="i-play" viewBox="0 0 24 24"><path fill="currentColor" d="M7 4.5v15l13-7.5z"/></symbol>
+      <symbol id="i-pause" viewBox="0 0 24 24"><path fill="currentColor" d="M6 4h4v16H6zM14 4h4v16h-4z"/></symbol>
+      <symbol id="i-next" viewBox="0 0 24 24"><path fill="currentColor" d="M3 5v14l8-7zM12 5v14l8-7z"/></symbol>
+      <symbol id="i-prev" viewBox="0 0 24 24"><path fill="currentColor" d="M21 5v14l-8-7zM12 5v14l-8-7z"/></symbol>
+      <symbol id="i-video" viewBox="0 0 24 24"><path fill="currentColor" d="M3 7a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zm14 3 4-2.5v9L17 14z"/></symbol>
+      <symbol id="i-fan" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><circle cx="12" cy="12" r="2"/><path d="M12 10c-1-4 0-7 3-7 2 0 3 2 1.5 4L13 10.5M14 12c4-1 7 0 7 3 0 2-2 3-4 1.5L13.5 13M12 14c1 4 0 7-3 7-2 0-3-2-1.5-4L11 13.5M10 12c-4 1-7 0-7-3 0-2 2-3 4-1.5L10.5 11"/></g></symbol>
+      <symbol id="i-clip" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="5" y="4.5" width="14" height="17" rx="2.5"/><path d="M9 4.5V3.8A1 1 0 0 1 10 3h4a1 1 0 0 1 1 .8v.7M9 11h6M9 15h4"/></g></symbol>
+      <symbol id="i-tray" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 13l2.5-8h13L21 13v6a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 19z"/><path d="M3 13h5l1.5 2.5h5L16 13h5"/></g></symbol>
+      <symbol id="i-cpu" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="6" y="6" width="12" height="12" rx="2"/><rect x="9.5" y="9.5" width="5" height="5" rx="1"/><path d="M9 3v3M15 3v3M9 18v3M15 18v3M3 9h3M3 15h3M18 9h3M18 15h3"/></g></symbol>
+      <symbol id="i-bolt" viewBox="0 0 24 24"><path fill="currentColor" d="M13 2 4 14h6l-1 8 9-12h-6z"/></symbol>
+      <symbol id="i-download" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M12 4v11m0 0 4.5-4.5M12 15l-4.5-4.5M4.5 19.5h15"/></symbol>
+      <symbol id="i-sun" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></g></symbol>
+      <symbol id="i-moon" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></symbol>
+      <symbol id="i-wifi" viewBox="0 0 24 24"><path fill="currentColor" d="M12 18.5a1.6 1.6 0 1 1 0 3.2 1.6 1.6 0 0 1 0-3.2zM12 13c2 0 3.8.8 5.1 2.1l-1.7 1.7A4.8 4.8 0 0 0 12 15.4c-1.3 0-2.5.5-3.4 1.4l-1.7-1.7A7.2 7.2 0 0 1 12 13zm0-5.4c3.5 0 6.6 1.4 8.9 3.7l-1.7 1.7A10.2 10.2 0 0 0 12 10c-2.8 0-5.4 1.1-7.2 3L3.1 11.3A12.6 12.6 0 0 1 12 7.6z"/></symbol>
+      <symbol id="i-battery" viewBox="0 0 28 14"><rect x=".75" y=".75" width="23.5" height="12.5" rx="3.5" fill="none" stroke="currentColor" stroke-width="1.2" opacity=".6"/><rect x="2.5" y="2.5" width="16" height="9" rx="2" fill="currentColor"/><rect x="25.3" y="4.5" width="1.8" height="5" rx="1" fill="currentColor" opacity=".6"/></symbol>
+      <symbol id="i-doc" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M6 2.5h8l4.5 4.5v14.5H6z"/><path d="M14 2.5V7h4.5"/></g></symbol>
+    </defs>
+  </svg>
+
   <header class="nav">
-    <a class="brand" href="#top" aria-label="Notchpulse home">
-      <span class="brand-mark" aria-hidden="true"></span> Notchpulse
-    </a>
-    <nav>
-      <a href="#features">Features</a>
-      <a href="#battery">Battery</a>
-      <a href="#privacy">Privacy</a>
-      <a href="#faq">FAQ</a>
-      <button class="theme-toggle" type="button" aria-label="Switch light or dark mode">
-        <span class="sun" aria-hidden="true">☀︎</span><span class="moon" aria-hidden="true">☾</span>
-      </button>
-    </nav>
+    <div class="nav-inner">
+      <a class="brand" href="#top" aria-label="Notchpulse home">
+        <svg class="brand-logo" viewBox="0 0 40 24" aria-hidden="true"><path d="M10 0h20v6a5 5 0 0 1-5 5H15a5 5 0 0 1-5-5z" fill="currentColor"/></svg>
+        <span>Notchpulse</span>
+      </a>
+      <nav aria-label="Main">
+        <a href="#features">Features</a>
+        <a href="#battery">Battery</a>
+        <a href="#privacy">Privacy</a>
+        <a href="#faq">FAQ</a>
+        <a href="#feedback">Feedback</a>
+      </nav>
+      <div class="nav-actions">
+        <a class="icon-btn" href="https://github.com/vishnu-vikas-5/notchpulse" aria-label="Notchpulse on GitHub"><svg><use href="#i-github"/></svg></a>
+        <button class="icon-btn theme-toggle" type="button" aria-label="Switch light or dark mode"><svg class="sun"><use href="#i-sun"/></svg><svg class="moon"><use href="#i-moon"/></svg></button>
+        <a class="btn small primary" href="https://github.com/vishnu-vikas-5/notchpulse/releases/latest/download/Notchpulse.zip"><svg><use href="#i-download"/></svg>Download</a>
+      </div>
+    </div>
   </header>
 
   <main id="top">
+    <!-- Hero -->
     <section class="hero">
-      <p class="eyebrow">Native macOS app · macOS 14 or later</p>
-      <h1>Your Mac's control center,<br><span class="grad">right in the notch.</span></h1>
-      <p class="lede">Temperature and battery health, music control, reminders, alarms and timers, one hover away. Built in Swift, light on battery, and nothing ever leaves your Mac.</p>
-      <div class="cta">
-        <a class="btn primary" href="https://github.com/vishnu-vikas-5/notchpulse/releases">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16.4 12.6c0-2.4 2-3.5 2-3.6-1.1-1.6-2.8-1.8-3.4-1.8-1.4-.1-2.8.9-3.5.9-.7 0-1.8-.8-3-.8-1.5 0-3 .9-3.8 2.3-1.6 2.8-.4 7 1.2 9.3.8 1.1 1.7 2.4 2.9 2.3 1.2 0 1.6-.7 3-.7s1.8.7 3 .7c1.3 0 2.1-1.1 2.8-2.3.9-1.3 1.3-2.6 1.3-2.6s-2.5-1-2.5-3.7zM14.1 5.5c.6-.8 1.1-1.9 1-3-1 0-2.1.6-2.8 1.4-.6.7-1.2 1.8-1 2.9 1.1.1 2.1-.5 2.8-1.3z"/></svg>
-          Download for Mac
-        </a>
-        <a class="btn ghost" href="https://github.com/vishnu-vikas-5/notchpulse">View source on GitHub</a>
+      <div class="hero-copy reveal">
+        <a class="pill" href="https://github.com/vishnu-vikas-5/notchpulse">Free download · macOS 14+</a>
+        <h1>Your Mac's control center,<br>right in the notch.</h1>
+        <p class="lede">Temperatures, battery health, music, reminders, alarms and your next meeting, one hover away. Native Swift, light on battery, and nothing ever leaves your Mac.</p>
+        <div class="cta">
+          <a class="btn primary large" href="https://github.com/vishnu-vikas-5/notchpulse/releases/latest/download/Notchpulse.zip"><svg><use href="#i-apple"/></svg>Download for Mac</a>
+          <a class="btn ghost large" href="#features">See what it does</a>
+        </div>
+        <p class="fine">Apple Silicon and Intel · Unsigned build: the first time, right-click the app and choose Open</p>
       </div>
-      <p class="fine">Free and open source. Apple Silicon first, Intel supported.</p>
 
-      <div class="stage" aria-label="Animated preview of the Notchpulse panel">
-        <div class="screen">
-          <div class="menubar">
-            <span class="mb-left"><b></b>Finder&nbsp;&nbsp;File&nbsp;&nbsp;Edit&nbsp;&nbsp;View</span>
-            <span class="mb-right">Wed 9:41</span>
-          </div>
-          <div class="notch" data-mode="collapsed">
-            <div class="wing left"><span class="dot"></span></div>
-            <div class="wing right"><span class="eq"><i></i><i></i><i></i><i></i></span></div>
-            <div class="panel">
-              <div class="tabs">
-                <span class="tab" data-tab="health">🌡</span><span class="tab" data-tab="music">♪</span><span class="tab" data-tab="alarm">⏰</span><span class="tab" data-tab="calendar">▦</span>
-              </div>
-              <div class="view health">
-                <div class="status"><span class="sdot"></span><strong>Cool</strong><em>Thermal state: nominal</em></div>
-                <div class="chips"><span><b>48°</b>CPU</span><span><b>44°</b>GPU</span><span><b>39°</b>SSD</span><span><b>31°</b>Battery</span></div>
-                <svg class="graph" viewBox="0 0 200 40" preserveAspectRatio="none"><path d="M0 30 L20 28 L40 29 L60 22 L80 24 L100 18 L120 20 L140 15 L160 19 L180 17 L200 18"/></svg>
-                <div class="batt">🔋 <b>87%</b> · Health 92% · 214 cycles · 6.1 W</div>
-              </div>
-              <div class="view music">
-                <div class="art"></div>
-                <div class="meta">
-                  <strong>Midnight Drive</strong><em>The Night Shift</em>
-                  <div class="bar"><span></span></div>
-                  <div class="ctrls">◀◀ &nbsp; ❚❚ &nbsp; ▶▶</div>
+      <!-- MacBook mock -->
+      <div class="device reveal" aria-label="Animated preview of the Notchpulse panel">
+        <div class="lid">
+          <div class="display">
+            <div class="wallpaper" aria-hidden="true"></div>
+            <div class="menubar" aria-hidden="true">
+              <div class="mb-left"><svg class="mb-apple"><use href="#i-apple"/></svg><b>Xcode</b><span>File</span><span>Edit</span><span>View</span><span>Window</span></div>
+              <div class="mb-right"><svg class="mb-ico"><use href="#i-wifi"/></svg><svg class="mb-bat"><use href="#i-battery"/></svg><span>Wed 9:41</span></div>
+            </div>
+
+            <div class="notch" id="notch">
+              <div class="wing left"><span class="tdot"></span></div>
+              <div class="wing right"><span class="eq"><i></i><i></i><i></i><i></i></span></div>
+              <div class="panel">
+                <div class="panel-head">
+                  <div class="ptabs">
+                    <span data-v="health"><svg><use href="#i-thermo"/></svg></span>
+                    <span data-v="music"><svg><use href="#i-music"/></svg></span>
+                    <span data-v="alarm"><svg><use href="#i-alarm"/></svg></span>
+                    <span data-v="calendar"><svg><use href="#i-calendar"/></svg></span>
+                    <span data-v="shelf"><svg><use href="#i-grid"/></svg></span>
+                  </div>
+                  <div class="ptitle"></div>
+                </div>
+
+                <div class="pv" data-v="health">
+                  <div class="pv-col">
+                    <div class="status"><span class="sdot"></span><b>Cool</b><em>Thermal state: nominal</em></div>
+                    <div class="gauges">
+                      <div class="gauge" style="--v:.48;--c:#34d399"><span>48°</span><small>CPU</small></div>
+                      <div class="gauge" style="--v:.44;--c:#34d399"><span>44°</span><small>GPU</small></div>
+                      <div class="gauge" style="--v:.39;--c:#60a5fa"><span>39°</span><small>SSD</small></div>
+                      <div class="gauge" style="--v:.31;--c:#60a5fa"><span>31°</span><small>Battery</small></div>
+                    </div>
+                    <svg class="spark" viewBox="0 0 220 44" preserveAspectRatio="none"><defs><linearGradient id="sg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff8a3d" stop-opacity=".45"/><stop offset="1" stop-color="#ff8a3d" stop-opacity="0"/></linearGradient></defs><path class="area" d="M0 32 L18 30 L36 31 L54 24 L72 26 L90 19 L108 22 L126 16 L144 20 L162 17 L180 21 L198 15 L220 18 L220 44 L0 44Z"/><path class="line" d="M0 32 L18 30 L36 31 L54 24 L72 26 L90 19 L108 22 L126 16 L144 20 L162 17 L180 21 L198 15 L220 18"/></svg>
+                  </div>
+                  <div class="pv-side">
+                    <div class="bat-row"><svg class="bat-ico"><use href="#i-battery"/></svg><b>87%</b><em>On battery</em></div>
+                    <div class="kv"><span>Health</span><b>92%</b></div>
+                    <div class="kv"><span>Cycles</span><b>214</b></div>
+                    <div class="kv"><span>Power</span><b>6.1 W</b></div>
+                    <div class="kv"><span>Fan</span><b>1,240 rpm</b></div>
+                  </div>
+                </div>
+
+                <div class="pv" data-v="music">
+                  <div class="art"><svg><use href="#i-music"/></svg></div>
+                  <div class="pv-col">
+                    <b class="t1">Midnight Drive</b><em>The Night Shift · Neon Roads</em>
+                    <div class="seek"><span></span><i></i></div>
+                    <div class="times"><em>1:24</em><em>3:52</em></div>
+                    <div class="transport"><svg><use href="#i-prev"/></svg><svg class="big"><use href="#i-pause"/></svg><svg><use href="#i-next"/></svg><div class="vol"><span></span></div></div>
+                  </div>
+                </div>
+
+                <div class="pv" data-v="alarm">
+                  <div class="ring"><svg><use href="#i-alarm"/></svg></div>
+                  <div class="pv-col"><em class="cap">ALARM · 10:00 AM</em><b class="t2">Stand-up meeting</b><em>Repeats on weekdays</em></div>
+                  <div class="abtns"><span class="primary-b">Dismiss</span><span>Snooze 9 min</span></div>
+                </div>
+
+                <div class="pv" data-v="calendar">
+                  <div class="cal-date"><em>DEC</em><b>21</b></div>
+                  <div class="pv-col"><em class="cap"><i class="live"></i>NEXT · STARTS IN 12 MIN</em><b class="t2">Design review</b><em>11:30 AM – 12:00 PM · Product team</em></div>
+                  <span class="join"><svg><use href="#i-video"/></svg>Join Zoom</span>
+                </div>
+
+                <div class="pv" data-v="shelf">
+                  <div class="shelf">
+                    <div class="file"><svg><use href="#i-doc"/></svg><em>Resume.pdf</em></div>
+                    <div class="file"><svg><use href="#i-doc"/></svg><em>Mockups.fig</em></div>
+                    <div class="file"><svg><use href="#i-doc"/></svg><em>notes.md</em></div>
+                    <div class="file drop"><svg><use href="#i-tray"/></svg><em>Drop here</em></div>
+                  </div>
                 </div>
               </div>
-              <div class="view alarm">
-                <div class="alarm-ico">⏰</div>
-                <div class="meta"><strong>Stand-up meeting</strong><em>Alarm · 10:00 AM</em></div>
-                <div class="alarm-btns"><span class="dismiss">Dismiss</span><span class="snooze">Snooze 9 min</span></div>
-              </div>
-              <div class="view calendar">
-                <div class="meta"><em class="cap">NEXT</em><strong>Design review</strong><em>11:30 AM – 12:00 PM · starts in 12 min</em></div>
-                <span class="join">Join Zoom</span>
-              </div>
             </div>
+            <div class="cursor" aria-hidden="true"></div>
           </div>
-          <div class="wallpaper"></div>
         </div>
+        <div class="base" aria-hidden="true"><span></span></div>
+      </div>
+
+      <div class="demo-tabs reveal" role="tablist" aria-label="Preview a module">
+        <button role="tab" data-v="health"><svg><use href="#i-thermo"/></svg>Health</button>
+        <button role="tab" data-v="music"><svg><use href="#i-music"/></svg>Music</button>
+        <button role="tab" data-v="alarm"><svg><use href="#i-alarm"/></svg>Alarms</button>
+        <button role="tab" data-v="calendar"><svg><use href="#i-calendar"/></svg>Calendar</button>
+        <button role="tab" data-v="shelf"><svg><use href="#i-grid"/></svg>Shelf</button>
       </div>
     </section>
 
-    <section id="features" class="features">
-      <h2>Everything you check ten times a day, in one place</h2>
-      <div class="grid">
-        <article class="card">
-          <div class="ico">🌡</div>
-          <h3>Temperature</h3>
-          <p>CPU, GPU, SSD and battery temperatures where your Mac exposes them, fan speed, and a history graph from 5 to 60 minutes. Plain status at a glance: Cool, Warm or Hot. See the top 3 CPU-heavy apps and quit one, with a confirm step.</p>
-          <ul><li>Battery health, cycle count and power draw</li><li>Charge protection notification (default 80%)</li><li>Heat alert if your Mac stays hot</li></ul>
+    <!-- Features bento -->
+    <section id="features" class="section">
+      <div class="section-head reveal">
+        <p class="kicker">Features</p>
+        <h2>Everything you check ten times a day,<br>one hover away.</h2>
+        <p class="sub">Five modules. Turn on the ones you want; the rest cost nothing.</p>
+      </div>
+      <div class="bento">
+        <article class="tile t-wide reveal">
+          <div class="tile-copy">
+            <h3>Temperature and health</h3>
+            <p>CPU, GPU, SSD and battery temperatures where your Mac exposes them, with a 5 to 60 minute history graph, fan speed and a plain Cool, Warm or Hot status. Spot the top 3 CPU-heavy apps and quit one, after a confirm.</p>
+            <ul class="mini-list"><li>Battery health, cycles, watts and charger wattage</li><li>Charge protection alert, default 80%</li><li>Heat alert if your Mac stays hot</li></ul>
+          </div>
+          <div class="tile-art art-health" aria-hidden="true">
+            <div class="mini-gauge" style="--v:.62;--c:#fb923c"><span>62°</span><small>CPU</small></div>
+            <div class="proc"><em>Xcode</em><b>38%</b></div>
+            <div class="proc"><em>Safari</em><b>12%</b></div>
+            <div class="proc"><em>Figma</em><b>7%</b></div>
+          </div>
         </article>
-        <article class="card">
-          <div class="ico">♪</div>
+
+        <article class="tile reveal">
           <h3>Music</h3>
-          <p>Title, artist, artwork, a seek bar, volume and play, pause and skip for Apple Music and Spotify. Anything else, from browser video to podcasts and VLC, gets play/pause and skip through the standard media keys.</p>
-          <ul><li>A tiny equalizer beside the notch while music plays</li><li>Updates from track-change events, never polling</li></ul>
+          <p>Artwork, seek, volume and controls for Apple Music and Spotify. Anything else, from browser video to podcasts, gets play/pause and skip through the media keys.</p>
+          <div class="eq-big" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
         </article>
-        <article class="card">
-          <div class="ico">⏰</div>
+
+        <article class="tile reveal">
           <h3>Reminders and alarms</h3>
-          <p>Type "call mom in 20 min" or "pay rent tomorrow 9am" right in the notch. One-time and weekday alarms with a sound and snooze, timers, a stopwatch and a Pomodoro mode with the countdown beside the notch.</p>
-          <ul><li>Alarms show even over full-screen apps</li><li>Optional sync with Apple Reminders</li></ul>
+          <p>Type it the way you'd say it. Alarms with sound and snooze, timers, a stopwatch and Pomodoro with the countdown beside the notch.</p>
+          <div class="typer" aria-hidden="true"><span class="typed" data-phrases="call mom in 20 min|pay rent tomorrow 9am|standup weekdays 10am|stretch in half an hour"></span><i class="caret"></i></div>
         </article>
-        <article class="card">
-          <div class="ico">▦</div>
-          <h3>Calendar</h3>
-          <p>Your next event with a live countdown, and a one-click Join button when the invite has a Zoom, Google Meet or Microsoft Teams link.</p>
-          <ul><li>Refreshes only when your calendar changes</li></ul>
+
+        <article class="tile reveal">
+          <h3>Calendar peek</h3>
+          <p>Your next event with a live countdown, and one-click Join for Zoom, Google Meet and Teams links.</p>
+          <div class="event-chip" aria-hidden="true"><i></i><div><b>Design review</b><em>in 12 min</em></div><span><svg><use href="#i-video"/></svg>Join</span></div>
         </article>
-        <article class="card">
-          <div class="ico">✦</div>
-          <h3>Extras</h3>
-          <p>Each one optional: clipboard history (last 20 items, kept in memory), a file shelf you drag files onto and out of, a quick scratchpad, and a mini system view with CPU, memory pressure, disk space and network speed.</p>
-          <ul><li>Password managers ignored by default</li></ul>
+
+        <article class="tile reveal">
+          <h3>Handy extras</h3>
+          <p>Each one optional: clipboard history kept in memory, a file shelf you drag in and out of, a scratchpad, and a mini view of CPU, memory, disk and network.</p>
+          <div class="chips" aria-hidden="true"><span>Clipboard</span><span>Shelf</span><span>Notes</span><span>System</span></div>
         </article>
-        <article class="card">
-          <div class="ico">⌁</div>
-          <h3>Fits every Mac</h3>
-          <p>Lines up with the notch on MacBook Pro and Air, or shows a small pill at the top center on Macs without one. Opens on hover or click, works across displays and Spaces, and can hide in full-screen apps.</p>
+
+        <article class="tile t-wide reveal">
+          <div class="tile-copy">
+            <h3>Fits every Mac and every setup</h3>
+            <p>Lines up with the notch on MacBook Pro and Air, or shows a small pill at the top center on Macs without one. Opens on hover or click, follows you across displays and Spaces, and can hide in full-screen apps. Alarms always show, even over a full-screen movie.</p>
+          </div>
+          <div class="tile-art art-screens" aria-hidden="true">
+            <div class="scr"><i class="n"></i></div>
+            <div class="scr wide"><i class="p"></i></div>
+          </div>
         </article>
       </div>
     </section>
 
-    <section id="battery" class="battery">
-      <div class="battery-copy">
-        <h2>Light on battery, by design</h2>
-        <p>Battery efficiency was the first requirement, not an afterthought.</p>
-        <ul class="checks">
-          <li><b>Nothing polls while the notch is closed.</b> Notchpulse listens for system events: thermal state, power source, track changes and calendar changes.</li>
-          <li><b>One shared timer.</b> Every periodic task runs on a single scheduler with generous leeway, so macOS can combine wakeups.</li>
-          <li><b>Sensors sample only while you look.</b> Every 2 seconds while the panel is open, and they stop the moment it closes.</li>
-          <li><b>Pauses when the screen is off.</b> Sampling stops when the display sleeps, and Low Power Mode slows it to once a minute.</li>
-          <li><b>Off means off.</b> A module you turn off does no work at all.</li>
-          <li><b>See it yourself.</b> Settings shows Notchpulse's own average CPU use. The target is under 0.1% while idle.</li>
-        </ul>
+    <!-- Battery -->
+    <section id="battery" class="section battery">
+      <div class="section-head reveal">
+        <p class="kicker">Battery first</p>
+        <h2>It sleeps when you're not looking.</h2>
+        <p class="sub">Most status apps wake up every second to check things. Notchpulse waits for macOS to tell it something changed.</p>
       </div>
-      <div class="meter" aria-hidden="true">
-        <div class="meter-ring"><span>&lt;0.1%</span><small>idle CPU target</small></div>
+
+      <div class="timeline reveal" aria-label="Illustration of wakeups over time">
+        <div class="tl-row">
+          <span class="tl-label">A typical polling app</span>
+          <div class="tl-track poll"></div>
+        </div>
+        <div class="tl-row">
+          <span class="tl-label">Notchpulse, collapsed</span>
+          <div class="tl-track events">
+            <i style="left:14%" data-t="Track changed"></i>
+            <i style="left:46%" data-t="History sample"></i>
+            <i style="left:63%" data-t="Charger plugged in"></i>
+            <i style="left:91%" data-t="History sample"></i>
+          </div>
+        </div>
+        <p class="tl-note">Illustration of when each app wakes up over one minute, not a measurement.</p>
+      </div>
+
+      <div class="stats">
+        <div class="stat reveal"><b>0</b><span>polling timers while the notch is closed</span></div>
+        <div class="stat reveal"><b>1</b><span>shared scheduler, so macOS can combine wakeups</span></div>
+        <div class="stat reveal"><b>2 s</b><span>sensor sampling, only while the panel is open</span></div>
+        <div class="stat reveal"><b>&lt;0.1%</b><span>idle CPU target, shown live in Settings</span></div>
+      </div>
+      <ul class="checks reveal">
+        <li>Pauses completely when the display sleeps or the lid closes</li>
+        <li>Low Power Mode slows sampling to once a minute and stops animation</li>
+        <li>A module you turn off does no work at all</li>
+        <li>No shell commands, no helper processes, no web views</li>
+      </ul>
+    </section>
+
+    <!-- Privacy -->
+    <section id="privacy" class="section">
+      <div class="section-head reveal">
+        <p class="kicker">Privacy</p>
+        <h2>No network. No tracking. Period.</h2>
+        <p class="sub">Notchpulse never connects to the internet. There's nothing to sign up for and nothing to opt out of.</p>
+      </div>
+      <div class="privacy-grid">
+        <div class="pcard reveal"><h3>Offline by design</h3><p>No network code paths. Even Spotify artwork is skipped, because it only comes as a web link.</p></div>
+        <div class="pcard reveal"><h3>No analytics</h3><p>No telemetry, no crash uploads. This website doesn't track you either.</p></div>
+        <div class="pcard reveal"><h3>No account</h3><p>Download it and go. Nothing to log in to.</p></div>
+        <div class="pcard reveal"><h3>Stays on your Mac</h3><p>Reminders, notes and settings live in <code>~/Library/Application Support/Notchpulse</code>.</p></div>
       </div>
     </section>
 
-    <section id="privacy" class="privacy">
-      <div class="lock" aria-hidden="true">🔒</div>
-      <h2>No network, no tracking</h2>
-      <p>Notchpulse has no accounts and no analytics, and it never connects to the internet. Your reminders, notes and settings are stored on your Mac, in <code>~/Library/Application&nbsp;Support/Notchpulse</code>. This website doesn't track you either.</p>
+    <!-- Get started -->
+    <section class="section steps-sec">
+      <div class="section-head reveal">
+        <p class="kicker">Get started</p>
+        <h2>Up and running in a minute.</h2>
+      </div>
+      <ol class="steps">
+        <li class="reveal"><span>1</span><h3>Download</h3><p>Grab the latest build from GitHub Releases and drag it to Applications.</p></li>
+        <li class="reveal"><span>2</span><h3>Open it</h3><p>The app is unsigned, so the first time, right-click it and choose Open. On macOS 15, use System Settings &gt; Privacy &amp; Security &gt; Open Anyway.</p></li>
+        <li class="reveal"><span>3</span><h3>Hover the notch</h3><p>Pick your modules in Settings. Permissions are asked only when a feature needs them, after Notchpulse explains why.</p></li>
+      </ol>
     </section>
 
-    <section id="faq" class="faq">
-      <h2>Questions</h2>
-      <details>
-        <summary>Why are some temperatures missing, or different from another app?</summary>
-        <p>Detailed temperatures come from interfaces Apple doesn't officially support (AppleSMC and IOHIDEventSystemClient). Sensors differ by Mac model and chip, so readings may differ by Mac, and a future macOS update could change them. Notchpulse hides any reading it can't read reliably rather than show a wrong number, and it always shows the system thermal state.</p>
-      </details>
-      <details>
-        <summary>Will an alarm wake my Mac?</summary>
-        <p>No. Your Mac must be awake for sound alarms. If it is asleep, the alarm goes off when it wakes. Every alarm is also scheduled as a macOS notification as a backup.</p>
-      </details>
-      <details>
-        <summary>Which music apps work?</summary>
-        <p>Music control is most complete for Apple Music and Spotify: track details, artwork (Apple Music), seek and volume. Other apps, like browsers, podcast apps and VLC, get play/pause, next and previous through the system media keys.</p>
-      </details>
-      <details>
-        <summary>What permissions does it ask for?</summary>
-        <p>Only what a feature you use needs, and Notchpulse explains each one before macOS asks: Automation for Music and Spotify, Accessibility to send media keys to other apps, and Calendar or Reminders if you turn those on.</p>
-      </details>
-      <details>
-        <summary>My Mac doesn't have a notch. Does it work?</summary>
-        <p>Yes. Notchpulse shows a small pill at the top center of the screen, with the same panel underneath.</p>
-      </details>
-      <details>
-        <summary>How do I open it the first time?</summary>
-        <p>The download isn't notarized yet. After unzipping, right-click Notchpulse and choose Open, or allow it in System Settings &gt; Privacy &amp; Security.</p>
-      </details>
+    <!-- FAQ -->
+    <section id="faq" class="section faq">
+      <div class="section-head reveal">
+        <p class="kicker">FAQ</p>
+        <h2>Good questions.</h2>
+      </div>
+      <div class="faq-grid">
+        <details class="reveal">
+          <summary>Why are some temperatures missing, or different from another app?</summary>
+          <p>Detailed temperatures come from interfaces Apple doesn't officially support (AppleSMC and IOHIDEventSystemClient). Sensors differ by Mac model and chip, so readings may differ by Mac, and a future macOS update could change them. Notchpulse hides any reading it can't read reliably rather than show a wrong number, and always shows the system thermal state.</p>
+        </details>
+        <details class="reveal">
+          <summary>Will an alarm wake my Mac?</summary>
+          <p>No. Your Mac must be awake for sound alarms. If it is asleep, the alarm goes off when it wakes. Every alarm is also scheduled as a macOS notification as a backup.</p>
+        </details>
+        <details class="reveal">
+          <summary>Which music apps work?</summary>
+          <p>Music control is most complete for Apple Music and Spotify: track details, artwork (Apple Music), seek and volume. Other apps, like browsers, podcast apps and VLC, get play/pause, next and previous through the system media keys.</p>
+        </details>
+        <details class="reveal">
+          <summary>What permissions does it ask for?</summary>
+          <p>Only what a feature you use needs, and Notchpulse explains each one before macOS asks: Automation for Music and Spotify, Accessibility to send media keys to other apps, and Calendar or Reminders if you turn those on.</p>
+        </details>
+        <details class="reveal">
+          <summary>My Mac doesn't have a notch. Does it work?</summary>
+          <p>Yes. Notchpulse shows a small pill at the top center of the screen, with the same panel underneath. It works on external displays too.</p>
+        </details>
+        <details class="reveal">
+          <summary>Is it free?</summary>
+          <p>Yes, the app is a free download with no ads, paid tier or tracking. The source is published on GitHub to read; it isn't open source, and all rights are reserved.</p>
+        </details>
+      </div>
     </section>
 
-    <section class="final-cta">
-      <h2>Put your notch to work</h2>
-      <a class="btn primary" href="https://github.com/vishnu-vikas-5/notchpulse/releases">Download for Mac</a>
+    <!-- Feedback -->
+    <section id="feedback" class="section feedback">
+      <div class="section-head reveal">
+        <p class="kicker">Feedback</p>
+        <h2>Found a bug? Have a question?</h2>
+        <p class="sub">I read everything. Pick whichever fits, and it opens on GitHub (you'll need a free GitHub account to post).</p>
+      </div>
+      <div class="fb-grid">
+        <a class="fb-card reveal" href="https://github.com/vishnu-vikas-5/notchpulse/issues/new?template=bug_report.yml">
+          <h3>Report a bug</h3>
+          <p>Something broken or a reading that looks wrong? Tell me your Mac model and macOS version.</p>
+          <span class="fb-link">Open a bug report →</span>
+        </a>
+        <a class="fb-card reveal" href="https://github.com/vishnu-vikas-5/notchpulse/issues/new?template=feature_request.yml">
+          <h3>Suggest a feature</h3>
+          <p>An idea for the notch, or something you wish it did differently.</p>
+          <span class="fb-link">Share an idea →</span>
+        </a>
+        <a class="fb-card reveal" href="https://github.com/vishnu-vikas-5/notchpulse/issues/new?template=question.yml">
+          <h3>Ask a question</h3>
+          <p>Not sure how something works, or whether it fits your setup? Ask away.</p>
+          <span class="fb-link">Ask a question →</span>
+        </a>
+      </div>
+      <p class="fb-note reveal">Or browse <a href="https://github.com/vishnu-vikas-5/notchpulse/issues">existing issues</a> to see if someone already asked.</p>
+    </section>
+
+    <section class="final reveal">
+      <h2>Put your notch to work.</h2>
+      <p>Free download. Light on battery. Nothing leaves your Mac.</p>
+      <div class="cta">
+        <a class="btn primary large" href="https://github.com/vishnu-vikas-5/notchpulse/releases/latest/download/Notchpulse.zip"><svg><use href="#i-apple"/></svg>Download for Mac</a>
+        <a class="btn ghost large" href="#feedback">Send feedback</a>
+      </div>
     </section>
   </main>
 
   <footer>
-    <p>Notchpulse · Open source on <a href="https://github.com/vishnu-vikas-5/notchpulse">GitHub</a> · No network, no tracking.</p>
+    <div class="foot-inner">
+      <span class="brand small"><svg class="brand-logo" viewBox="0 0 40 24" aria-hidden="true"><path d="M10 0h20v6a5 5 0 0 1-5 5H15a5 5 0 0 1-5-5z" fill="currentColor"/></svg>Notchpulse</span>
+      <span>© 2026 Vishnu Vikas. All rights reserved.</span>
+      <span class="foot-links"><a href="#feedback">Feedback</a><a href="https://github.com/vishnu-vikas-5/notchpulse">GitHub</a></span>
+    </div>
   </footer>
 
   <script src="script.js" defer></script>
