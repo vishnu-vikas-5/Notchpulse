@@ -11,6 +11,8 @@ struct SettingsView: View {
                 .tabItem { Label("Health", systemImage: "thermometer.medium") }
             MusicSettingsView()
                 .tabItem { Label("Music", systemImage: "music.note") }
+            AlarmSettingsView()
+                .tabItem { Label("Alarms", systemImage: "alarm") }
             BatteryImpactView()
                 .tabItem { Label("Battery impact", systemImage: "leaf") }
         }
