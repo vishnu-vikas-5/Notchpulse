@@ -31,7 +31,11 @@ open dist/Notchpulse.app
 
 Every push to `main` builds and unit-tests the app on a GitHub-hosted macOS runner (`.github/workflows/build.yml`). Pushing a tag such as `v0.1.0` also publishes `Notchpulse.zip` to GitHub Releases, which is where the landing page's Download button points.
 
-The app is ad-hoc signed, not notarized. The first time you open a downloaded copy, right-click it and choose Open (or allow it in System Settings > Privacy & Security).
+## Download
+
+Get `Notchpulse.zip` from [GitHub Releases](https://github.com/vishnu-vikas-5/notchpulse/releases/latest), unzip it and drag Notchpulse to Applications.
+
+The app is unsigned (ad-hoc signed, not notarized). The first time you open it, right-click Notchpulse and choose Open, then Open again. On macOS 15 and later, if that isn't offered, open System Settings > Privacy & Security and click Open Anyway.
 
 ## Architecture
 
@@ -52,4 +56,8 @@ No accounts, no analytics, no network access. Nothing leaves your Mac. Data is s
 
 ## License
 
-MIT
+Copyright © 2026 Vishnu Vikas. All rights reserved. The source is public to read, but it is not open source: you may not copy, modify or redistribute it without permission. You may download the app from GitHub Releases and use it on your own Macs. See [LICENSE](LICENSE).
+
+## Feedback
+
+Found a bug, have an idea or a question? [Open an issue](https://github.com/vishnu-vikas-5/notchpulse/issues/new/choose).

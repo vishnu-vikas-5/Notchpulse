@@ -29,7 +29,7 @@
 	<key>NSHighResolutionCapable</key>
 	<true/>
 	<key>NSHumanReadableCopyright</key>
-	<string>Notchpulse. No network, no tracking.</string>
+	<string>© 2026 Vishnu Vikas. All rights reserved.</string>
 	<key>NSAppleEventsUsageDescription</key>
 	<string>Notchpulse controls Apple Music and Spotify (play, pause, skip, volume, seek) and reads the current track. Nothing leaves your Mac.</string>
 	<key>NSCalendarsFullAccessUsageDescription</key>
