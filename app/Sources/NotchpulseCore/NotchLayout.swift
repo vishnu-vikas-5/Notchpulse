@@ -11,7 +11,7 @@ public struct NotchLayout: Equatable, Sendable {
 
     public static let pillSize = CGSize(width: 150, height: 24)
     public static let expandedSize = CGSize(width: 560, height: 260)
-    public static let indicatorWidth: CGFloat = 36
+    public static let indicatorWidth: CGFloat = 44
 
     /// - Parameters:
     ///   - safeAreaTop: `NSScreen.safeAreaInsets.top` (0 on screens without a notch).
