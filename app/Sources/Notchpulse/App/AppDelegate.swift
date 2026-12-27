@@ -72,14 +72,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
     }
 
     /// Global shortcuts: one to open or close the notch, and the same modifiers
-    /// plus 1-5 to open a feature directly.
+    /// plus 1-6 to open a feature directly.
     private func registerHotKeys() {
         let hotKeys = HotKeyCenter.shared
         hotKeys.unregisterAll()
         guard let open = env.settings.openShortcut else { return }
         hotKeys.register(open, id: 1) { [weak self] in self?.notch?.toggleFromKeyboard() }
         guard env.settings.featureShortcutsEnabled else { return }
-        for n in 1...5 {
+        for n in 1...min(KeyShortcut.digitKeyCodes.count, ModuleID.allCases.count) {
             let shortcut = open.with(keyCode: KeyShortcut.digitKeyCodes[n - 1])
             guard shortcut != open else { continue }
             hotKeys.register(shortcut, id: UInt32(10 + n)) { [weak self] in self?.notch?.openFeature(number: n) }

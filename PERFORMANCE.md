@@ -15,6 +15,7 @@ Battery efficiency is Notchpulse's top requirement. This file lists the design r
 | Reminders, alarms, timers | One one-shot timer, set to the next due item only, plus `UNUserNotificationCenter` requests as a backup. Nothing checks every second or minute. |
 | Display off, system asleep, lid closed, user switched out | All periodic jobs pause. One-shot alarms still fire (when the Mac wakes, if it was asleep). |
 | Low Power Mode | Sampling slows to every 60 s; decorative animation is off. |
+| Battery tab | Mac: the same `IOPSNotificationCreateRunLoopSource` callback, no timer. iPhone: an FSEvents stream on the Scriptable iCloud folder (0.5 s latency) and a file read on a background queue, only while the Battery tab is on screen; the age text redraws once a minute (`TimelineView(.everyMinute)`) only while visible. The plug-in ring fill is one Core Animation animation (about 1 s, once per plug-in, skipped with Reduce Motion). |
 | Module turned off | Never started: no timers, observers or polling. |
 
 Also: no per-frame redraws, no always-running Combine timers, no shell commands and no process launches (`top`, `ps`, `pmset`, `osascript` are never run). Top processes come from `libproc`, battery details from IOKit, CPU/memory/network from `host_statistics`, `sysctl` and `getifaddrs`. AppleScript runs from compiled `NSAppleScript` objects, only on track-change events or while the Music tab is open, and only if the player is already running.

@@ -108,6 +108,10 @@ struct ModuleSpecificSettings: View {
             Toggle("Quick notes", isOn: $settings.notesEnabled)
             Toggle("System mini-view (CPU, memory, disk, network)", isOn: $settings.systemViewEnabled)
         }
+        Section("Battery") {
+            Text("Battery shows your Mac and iPhone. The Mac updates when macOS reports a change, and the notch opens for about two seconds when you plug in (the ring doesn't sweep with Reduce Motion on). The iPhone's level is read from iphone-battery.json, which the Battery widget in Scriptable saves to iCloud Drive; Notchpulse only looks at it while the Battery tab is open. Turn Battery off above to stop all of it.")
+                .font(.caption).foregroundStyle(.secondary)
+        }
     }
 }
 

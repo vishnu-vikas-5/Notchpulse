@@ -10,5 +10,6 @@ enum ModuleCatalog {
         registry.register(.reminders) { RemindersModule() }
         registry.register(.calendar) { CalendarModule() }
         registry.register(.extras) { ExtrasModule() }
+        registry.register(.battery) { BatteryModule() }
     }
 }
