@@ -71,7 +71,7 @@ final class AppSettings: ObservableObject {
             }
         }
     }
-    /// The open shortcut's modifiers plus 1 to 5 jump straight to a feature.
+    /// The open shortcut's modifiers plus 1 to 6 jump straight to a feature.
     @Published var featureShortcutsEnabled: Bool { didSet { d.set(featureShortcutsEnabled, forKey: "featureShortcutsEnabled") } }
 
     // MARK: Temperature and health
@@ -122,10 +122,18 @@ final class AppSettings: ObservableObject {
         placement = DisplayPlacement(rawValue: d.string(forKey: "placement") ?? "") ?? .builtIn
         hideInFullScreen = (d.object(forKey: "hideInFullScreen") as? Bool) ?? true
         showMenuBarIcon = (d.object(forKey: "showMenuBarIcon") as? Bool) ?? true
+        // Battery status is new in 0.1.2: turn it on once for people who already have
+        // a saved module list; after that their own choice in Settings > Modules sticks.
+        var addBattery = false
         if let stored = d.stringArray(forKey: "enabledModules") {
-            enabledModules = Set(stored.compactMap(ModuleID.init(rawValue:)))
+            var modules = Set(stored.compactMap(ModuleID.init(rawValue:)))
+            if d.object(forKey: "batteryModuleIntroduced") == nil {
+                modules.insert(.battery)
+                addBattery = true
+            }
+            enabledModules = modules
         } else {
-            enabledModules = [.thermal, .media, .reminders, .calendar]
+            enabledModules = [.thermal, .media, .reminders, .calendar, .battery]
         }
         soundsEnabled = (d.object(forKey: "soundsEnabled") as? Bool) ?? true
 
@@ -179,6 +187,9 @@ final class AppSettings: ObservableObject {
         shelfEnabled = (d.object(forKey: "shelfEnabled") as? Bool) ?? true
         notesEnabled = (d.object(forKey: "notesEnabled") as? Bool) ?? true
         systemViewEnabled = (d.object(forKey: "systemViewEnabled") as? Bool) ?? true
+
+        if addBattery { d.set(enabledModules.map(\.rawValue).sorted(), forKey: "enabledModules") }
+        d.set(true, forKey: "batteryModuleIntroduced")
     }
 
     func isEnabled(_ id: ModuleID) -> Bool { enabledModules.contains(id) }

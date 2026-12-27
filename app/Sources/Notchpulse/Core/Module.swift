@@ -1,7 +1,8 @@
 import SwiftUI
 
 enum ModuleID: String, CaseIterable, Codable, Identifiable, Hashable {
-    case thermal, media, reminders, calendar, extras
+    // Order is tab order and the ⌃⌥1-6 shortcuts; new modules go at the end.
+    case thermal, media, reminders, calendar, extras, battery
     var id: String { rawValue }
 
     var title: String {
@@ -11,6 +12,7 @@ enum ModuleID: String, CaseIterable, Codable, Identifiable, Hashable {
         case .reminders: return "Reminders"
         case .calendar: return "Calendar"
         case .extras: return "Extras"
+        case .battery: return "Battery"
         }
     }
 
@@ -21,6 +23,7 @@ enum ModuleID: String, CaseIterable, Codable, Identifiable, Hashable {
         case .reminders: return "alarm"
         case .calendar: return "calendar"
         case .extras: return "square.grid.2x2"
+        case .battery: return "battery.100"
         }
     }
 }

@@ -16,8 +16,9 @@ Notchpulse is a native macOS app (Swift, SwiftUI and AppKit, no Electron, no web
 - **Reminders, alarms and timers:** natural-language quick add, snooze, edit and complete; one-time and weekday alarms with sound and snooze; timers, stopwatch and Pomodoro. Optional two-way sync with Apple Reminders.
 - **Calendar peek:** next event, countdown and a Join button for Zoom, Meet and Teams links.
 - **Extras (each optional):** clipboard history, file shelf, quick notes, system mini-view. Drag a file from the shelf into any app (WhatsApp, Mail, Finder) to share it, or right-click for Share and Copy.
+- **Battery:** your Mac's and your iPhone's battery as two rings, with a bolt while plugged in, red at 20% or below on battery. Plug the Mac in and the notch opens for about two seconds while its ring fills. The iPhone's level comes from a small file that a Scriptable widget saves to iCloud Drive (see `scripts/scriptable/`), shown with its age ("10 min ago") and dimmed after an hour. Turn it off in Settings > Modules.
 - **Your notch, your way:** choose what sits left and right of the notch (temperature, battery, music, timer, automatic or nothing) in Settings > Notch.
-- **Keyboard shortcuts:** ⌃⌥N opens or closes the notch from any app, ⌃⌥1 to ⌃⌥5 jump straight to a feature, and inside the panel 1–5, ← →, Esc and ⌘, work. Change them in Settings > Shortcuts.
+- **Keyboard shortcuts:** ⌃⌥N opens or closes the notch from any app, ⌃⌥1 to ⌃⌥6 jump straight to a feature, and inside the panel 1–6, ← →, Esc and ⌘, work. Change them in Settings > Shortcuts.
 
 ## Build and run
 

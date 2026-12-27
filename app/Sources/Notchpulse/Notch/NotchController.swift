@@ -22,6 +22,8 @@ final class NotchController {
     private var collapseToken: Scheduler.Token?
     private var shrinkToken: Scheduler.Token?
     private var wingsToken: Scheduler.Token?
+    /// Closes the notch after the plug-in flash.
+    private var flashToken: Scheduler.Token?
     private var lastSelected: ModuleID?
     /// The panel was opened with the keyboard shortcut (so it stays open until
     /// Esc, the shortcut again, or a click elsewhere, rather than following the mouse).
@@ -76,6 +78,10 @@ final class NotchController {
 
         env.registry.$running
             .sink { [weak self] running in self?.runningModulesChanged(running) }
+            .store(in: &cancellables)
+
+        NotificationCenter.default.publisher(for: .notchpulseMacPluggedIn)
+            .sink { [weak self] _ in DispatchQueue.main.async { self?.flashBattery() } }
             .store(in: &cancellables)
 
         let ws = NSWorkspace.shared.notificationCenter
@@ -328,6 +334,33 @@ final class NotchController {
         entries[i].model.selected = id
         lastSelected = id
         if entries[i].model.isExpanded && env.alerts.current == nil { env.registry.setVisible(id) }
+    }
+
+    /// The Mac was just plugged in: open on the Battery tab so its ring can
+    /// fill, then close again about two seconds later. Played once per plug-in,
+    /// and skipped when it would get in the way (panel already open, an alarm
+    /// on screen, a full-screen app, the display asleep).
+    private func flashBattery() {
+        guard env.alerts.current == nil, !env.power.isDisplayOff,
+              env.registry.running.contains(.battery),
+              !entries.contains(where: { $0.model.isExpanded }),
+              let target = activeEntry(), let i = index(of: target.screenNumber) else { return }
+        let screen = target.screenNumber
+        let previousSelection = lastSelected
+        entries[i].model.selected = .battery
+        expand(screen: screen)
+
+        Scheduler.shared.cancel(flashToken)
+        flashToken = Scheduler.shared.once(at: Date().addingTimeInterval(2.0), tolerance: 0.05) { [weak self] in
+            guard let self else { return }
+            self.flashToken = nil
+            guard let j = self.index(of: screen), self.entries[j].model.isExpanded,
+                  self.entries[j].model.selected == .battery,
+                  !self.entries[j].panel.frame.contains(NSEvent.mouseLocation) else { return }   // the user is using it
+            self.collapse(screen: screen)
+            // Next time the panel opens on whatever it showed before.
+            self.lastSelected = previousSelection ?? self.lastSelected
+        }
     }
 
     private func fileDragEntered(screen: CGDirectDisplayID) {
